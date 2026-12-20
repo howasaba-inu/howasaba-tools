@@ -152,11 +152,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
   <article class="tc"><span class="no serif">08</span><h3>画像アルバム</h3><p>noteで使っている早見表の画像をまとめて見られる。同盟チャットへの共有にも。</p><a class="pill go" href="#album">見てみる <span class="ar">↗</span></a></article>
     </div>
   <section class="box" id="noteBox"><h3>ホワサバの犬のnote記事</h3><p class="note">ツールとあわせて読むと、もっとわかるﾖ🐶 タップするとnoteが開くﾈ。</p><div class="nl"><div><h4>🔰 はじめての人</h4><ul><li><a href="https://note.com/howasaba_inu/n/ne975644bc177" target="_blank" rel="noopener">記事まとめ＆読む順ロードマップ<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/ne85d7274faf9" target="_blank" rel="noopener">初心者ガイド｜始めたらまずやること<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/n01ff87ecd3cb" target="_blank" rel="noopener">無課金ガイド｜どこまでいける？<span class="ar">↗</span></a></li></ul></div><div><h4>⚔️ 英雄・編成</h4><ul><li><a href="https://note.com/howasaba_inu/n/ncb5fe98ae72f" target="_blank" rel="noopener">英雄情報一覧｜第1〜18世代<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/nc53f3acefa59" target="_blank" rel="noopener">最強英雄編成｜攻撃・防御・熊狩りの左英雄<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/na376c63b92de" target="_blank" rel="noopener">英雄ステータス 世代別比較<span class="ar">↗</span></a></li></ul></div><div><h4>🐻 イベント・戦い</h4><ul><li><a href="https://note.com/howasaba_inu/n/n7b8b4797eb4e" target="_blank" rel="noopener">集結と駐屯のやり方｜第1英雄・兵士比率・集結容量<span class="bd new">NEW</span><span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/nd24b8c7e1c95" target="_blank" rel="noopener">兵器工場争奪戦 完全ガイド<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/n93639aae80ac" target="_blank" rel="noopener">熊狩り攻略｜兵士比率・バフ・爆発する矢<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/n9092daa28a2b" target="_blank" rel="noopener">霜竜の覇者 完全ガイド<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/nadb57e94a21b" target="_blank" rel="noopener">SvS（最強王国）ルール解説<span class="ar">↗</span></a></li></ul></div><div><h4>🌱 育成</h4><ul><li><a href="https://note.com/howasaba_inu/n/n37e7a35a46ef" target="_blank" rel="noopener">専門家（曙光学園）一覧＆育成優先度<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/n43909a11f883" target="_blank" rel="noopener">旅路 ランダムイベント選択肢まとめ<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/nfea8a36c386b" target="_blank" rel="noopener">ペット一覧＆育成優先度<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/nd19a89a24471" target="_blank" rel="noopener">ミスリル（英雄装備）の入手と強化<span class="ar">↗</span></a></li><li><a href="https://note.com/howasaba_inu/n/n3a2ee915437f" target="_blank" rel="noopener">T12（煌耀兵士）解放ガイド<span class="ar">↗</span></a></li></ul></div><div><h4>🗓 スケジュール</h4><ul><li><a href="https://note.com/howasaba_inu/n/n94450deaa260" target="_blank" rel="noopener">鯖スケジュール｜英雄世代の解放日数<span class="ar">↗</span></a></li></ul></div></div><div class="bar" style="margin-top:16px"><a class="pill ghost" href="https://note.com/howasaba_inu/all" target="_blank" rel="noopener">記事をぜんぶ見る <span class="ar">↗</span></a></div></section>
-  <section class="box" id="exBox" style="margin-bottom:60px"><h3>書き出し・ほかのアプリで使う</h3>
-    <p class="note">MetaのMuseなどに持っていくときは「ツールをHTMLで保存」→ Museにそのファイルをアップロードしてね。入力したデータは「データを書き出す」で別に保存できるﾖ。</p>
-    <div class="bar"><button class="pill" id="exHtml">ツールをHTMLで保存</button><button class="pill ghost" id="exData">データを書き出す（JSON）</button><button class="pill ghost" id="exCsv">保存したパックをCSVで書き出す</button>
-    <label class="pill ghost" for="imData" style="cursor:pointer">データを読み込む</label><input id="imData" type="file" accept=".json,application/json" hidden><span id="exMsg" class="note" aria-live="polite"></span></div>
-  </section>
+
 </div></section>
 
 <style>
@@ -1209,20 +1205,9 @@ $("svPng").onclick=async()=>{const R=imgRows();if(!R){flash("svMsg","先に日�
     if(dl){try{await dl.save({filename:`${st.ev}-schedule.png`,data:b});flash("svMsg","画像を保存したﾖ");return}catch(e){}}
     flash("svMsg","画像を作ったﾖ！長押し（PCは右クリック）で保存してね")},"image/png")};
 
-/* ---------- export ---------- */
-const SRC="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 async function saveFile(name,data,type){const blob=new Blob([data],{type});
-  if(dl){try{await dl.save({filename:name,data:blob});flash("exMsg",`「${name}」を保存したﾖ`);return}catch(e){}}
-  try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();flash("exMsg",`「${name}」を保存したﾖ`)}catch(e){flash("exMsg","保存できなかった…")}}
-$("exHtml").onclick=async()=>{let t=null;try{const r=await fetch(location.href.split("#")[0],{cache:"no-store"});const x=await r.text();if(r.ok&&x.includes("Howasaba"))t=x}catch(e){}
-  saveFile("howasaba-tools.html",t||SRC,"text/html")};
-const dataObj=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("wos-"))o[k]=JSON.parse(localStorage.getItem(k))}}catch(e){}return{app:"howasaba-tools",v:1,at:new Date().toLocaleString("ja-JP"),data:o}};
-$("exData").onclick=()=>saveFile("howasaba-data.json",JSON.stringify(dataObj(),null,1),"application/json");
-$("exCsv").onclick=()=>{const q=v=>`"${String(v).replace(/"/g,'""')}"`;const rows=[["保存日","パック名","値段","アイテム","個数","円換算","合計円分","お得な金額"]];
-  saved.forEach(p=>{const r=calc(p);r.rows.filter(x=>x.q>0).forEach(x=>rows.push([p.date||"",p.name||"",p.price,x.n,x.q,Math.round(x.v),Math.round(r.tot),Math.round(r.d)]))});
-  if(rows.length<2){flash("exMsg","保存したパックがまだないﾖ");return}saveFile("howasaba-packs.csv","﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n"),"text/csv")};
-$("imData").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="howasaba-tools")throw 0;
-  Object.entries(j.data).forEach(([k,v])=>ls.set(k,v));flash("exMsg","読み込んだﾖ！ページを開き直すと反映されるﾈ")}catch(err){flash("exMsg","このファイルは読み込めなかった…")}e.target.value=""};
+  if(dl){try{await dl.save({filename:name,data:blob});return}catch(e){}}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 
 var PXDOG=(function(){
 var C={k:'#a8784f',w:'#fffaf0',s:'#f6e3c4',c:'#f3d6a6',d:'#e4b77c',e:'#2b1a12',p:'#ff5fae',r:'#e2338a',l:'#ffb3c8',t:'#ff7aa8',h:'#ffffff',x:'#ff4f8b'};
