@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ホワサバの犬ツール</title>
+<title>ホワサバの犬ツール｜ホワサバ無料計算ツール集</title>
+<meta name="description" content="ホワイトアウト・サバイバル（ホワサバ）の無料計算ツール集。パックのお得度、SvSなどの日程、溶鉱炉・T11・T12の素材、鯖日数から英雄・ペットの解放時期まで。登録なし・スマホOK。※個人の非公式ファンツールです。">
+<link rel="canonical" href="https://howasaba-inu.github.io/howasaba-tools/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ホワサバの犬ツール">
+<meta property="og:title" content="ホワサバの犬ツール｜ホワサバ無料計算ツール集">
+<meta property="og:description" content="ホワイトアウト・サバイバル（ホワサバ）の無料計算ツール集。パックのお得度、SvSなどの日程、溶鉱炉・T11・T12の素材、鯖日数から英雄・ペットの解放時期まで。登録なし・スマホOK。※個人の非公式ファンツールです。">
+<meta property="og:url" content="https://howasaba-inu.github.io/howasaba-tools/">
+<meta property="og:image" content="https://howasaba-inu.github.io/howasaba-tools/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ホワサバの犬ツール｜ホワサバ無料計算ツール集">
+<meta name="twitter:description" content="ホワイトアウト・サバイバル（ホワサバ）の無料計算ツール集。パックのお得度、SvSなどの日程、溶鉱炉・T11・T12の素材、鯖日数から英雄・ペットの解放時期まで。登録なし・スマホOK。※個人の非公式ファンツールです。">
+<meta name="twitter:image" content="https://howasaba-inu.github.io/howasaba-tools/ogp.png">
 <meta name="claude:search" content="ホワイトアウト・サバイバルの攻略ツールをまとめたサイト。課金パックが何円お得かを計算して比べるパック計算機と、開始日からSvS（最強王国）の全フェーズの日程を出すスケジュール計算を使える。白と銀のグラデーションに大きなセリフ体の見出しを置いた、静かで上品なデザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -37,12 +52,14 @@ button{cursor:pointer}
 <style>.thm{flex-shrink:0;margin-left:6px;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;line-height:1}
 .thm span{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;opacity:.45;transition:background .2s,opacity .2s}
 .thm span.on{opacity:1;background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+@media(min-width:601px){.nav .wrap{flex-wrap:nowrap!important}}@media(min-width:601px) and (max-width:1180px){.nav .wrap{overflow-x:auto;scrollbar-width:none;gap:2px!important}.nav .wrap::-webkit-scrollbar{display:none}.nav a.t{padding:9px 7px!important;font-size:14px!important;flex-shrink:0}.logo{font-size:19px!important;flex-shrink:0}.thm{position:sticky;right:0;background:var(--bg)}}
 @media(max-width:600px){.thm{position:sticky;right:0;font-size:14px;background:var(--bg)}.thm span{width:26px;height:26px}}
 html[data-theme=light]{color-scheme:light!important;--bg:#fbfbfc;--mist:#eef0f3;--card:#f4f5f7;--ink:#1b1b1d;--sub:#6b6e75;--line:#e2e4e8;--pill:#161618;--pillink:#fff}
 html[data-theme=dark]{color-scheme:dark!important;--bg:#0f1012;--mist:#1a1c20;--card:#17191c;--ink:#ececee;--sub:#9a9da4;--line:#2a2d32;--pill:#f2f2f4;--pillink:#111}
 html[data-theme=light] .shs{background:#eef7f1;border-color:#bfe3cc}html[data-theme=dark] .shs{background:#14271c;border-color:#2a5a3c}
 html[data-theme=light] .chipbox,html[data-theme=light] .tip{background:#fff8e6;border-color:#f0d48a}html[data-theme=dark] .chipbox,html[data-theme=dark] .tip{background:#2b2410;border-color:#5a4a1a}
 html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
+<style>.guide{position:relative;z-index:1;display:flex;width:fit-content;align-items:center;gap:12px;margin:16px 0 0 max(0px,calc(100% - 22 * clamp(22px,3.4vw,38px)));padding:12px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.06);max-width:100%}.guide:hover{background:var(--mist)}.guide .gi{font-size:26px}.guide .gt{display:flex;flex-direction:column;line-height:1.4}.guide b{font-size:16px}.guide small{font-size:12.5px;color:var(--sub)}.guide .ar{margin-left:6px;font-size:15px}.head .gl{margin-left:auto;align-self:center;font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;white-space:nowrap}.head .gl:hover{background:var(--mist)}</style>
 </head>
 <body>
 
@@ -138,6 +155,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
     <p class="kana">ホワサバの犬ツール</p>
     <div class="sns"><a class="pill ghost" href="https://x.com/eete_moueete" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>X　@eete_moueete <span class="ar">↗</span></a><a class="pill ghost" href="https://note.com/howasaba_inu" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>note　ホワサバの犬 <span class="ar">↗</span></a></div>
     <p class="tag">ホワサバの計算は、ぜんぶここで。<br>みんなが迷わないための道具箱ﾀﾞﾖｫ🐶</p>
+    <a class="guide" data-guide href="https://note.com/howasaba_inu" target="_blank" rel="noopener"><span class="gi">📖</span><span class="gt"><b>はじめての人へ：使い方ガイド</b><small>ダミーの数値つきで全部のツールを説明してるﾖ（note）</small></span><span class="ar">↗</span></a>
     <div class="inu" id="inu" title="いぬぅ"></div>
   </div>
   <div class="stl-box"><div class="stl-h"><h3>鯖タイムライン</h3><span class="serif">Server Timeline</span><label class="sp">今日は<input id="tDay" type="number" min="0" inputmode="numeric" placeholder="何日目">日目</label></div><ol class="stl" id="tLine"></ol><p class="note" style="padding:0 24px">← 横にスクロールできるﾖ。日数は目安。くわしくは<a href="#days">鯖日数</a>へ。</p></div>
@@ -223,7 +241,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 @media(max-width:600px){.res{grid-template-columns:1fr}.it{grid-template-columns:minmax(0,1fr) 110px 44px}.lb{grid-template-columns:auto minmax(0,1fr) auto}.lb>div:first-of-type{grid-column:2/4}.lb .g{grid-column:1/3}}
 </style>
 <section class="view" id="v-pack"><div class="wrap">
-  <div class="head"><h2>パック計算</h2><span class="serif serif-sub">Pack Value</span></div>
+  <div class="head"><h2>パック計算</h2><span class="serif serif-sub">Pack Value</span><a class="gl" data-guide href="https://note.com/howasaba_inu" target="_blank" rel="noopener">📖 使い方ガイド <span class="ar">↗</span></a></div>
   <p class="lead">パックの中身を1個ずつ円に換算して、何円お得かを出すﾖ。保存しておけば、別の日のパックとも比べられるﾈ。</p>
   <div class="rank" id="rank"></div>
   <div class="bar">
@@ -300,7 +318,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 @media(max-width:700px){.now{grid-template-columns:1fr}.tl li{grid-template-columns:1fr;gap:4px}}
 </style>
 <section class="view" id="v-svs"><div class="wrap">
-  <div class="head"><h2>日程計算</h2><span class="serif serif-sub">Event Schedule</span></div>
+  <div class="head"><h2>日程計算</h2><span class="serif serif-sub">Event Schedule</span><a class="gl" data-guide href="https://note.com/howasaba_inu" target="_blank" rel="noopener">📖 使い方ガイド <span class="ar">↗</span></a></div>
   <p class="lead">わかっている日を1つ入れるだけで、イベントの全日程と「今どこか」が出るﾖ。同盟チャット用の文章や画像にもできるﾈ。</p>
   <div class="evtabs" role="tablist" id="evTabs"></div>
   <div class="sv-in">
@@ -357,7 +375,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 @media(max-width:800px){.mgrid{grid-template-columns:1fr;grid-template-areas:'in' 'out' 'st';grid-template-rows:auto}.res2{position:static}}
 </style>
 <section class="view" id="v-mat"><div class="wrap">
-  <div class="head"><h2>素材計算</h2><span class="serif serif-sub">Material Planner</span></div>
+  <div class="head"><h2>素材計算</h2><span class="serif serif-sub">Material Planner</span><a class="gl" data-guide href="https://note.com/howasaba_inu" target="_blank" rel="noopener">📖 使い方ガイド <span class="ar">↗</span></a></div>
   <p class="lead">今の状態と目標を入れると、あと何がどれだけ必要かが出るﾖ。「いつまでに」を入れると、1日あたり集める量もわかるﾈ。</p>
   <div class="evtabs" id="mTabs"></div>
   <div class="mgrid">
@@ -391,7 +409,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 @media(max-width:700px){.dtop{grid-template-columns:1fr}.ml li{grid-template-columns:84px minmax(0,1fr)}.ml .left{grid-column:2;text-align:left}}
 </style>
 <section class="view" id="v-days"><div class="wrap">
-  <div class="head"><h2>鯖日数</h2><span class="serif serif-sub">Server Timeline</span></div>
+  <div class="head"><h2>鯖日数</h2><span class="serif serif-sub">Server Timeline</span><a class="gl" data-guide href="https://note.com/howasaba_inu" target="_blank" rel="noopener">📖 使い方ガイド <span class="ar">↗</span></a></div>
   <p class="lead">今の鯖が何日目かを入れると、これから何があと何日で来るかが出るﾖ。鯖の開始日を入れれば、毎日自動で数えるﾈ。</p>
   <div class="dtop">
     <div class="mcard"><h3>今の鯖</h3>
@@ -471,13 +489,13 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 .alb button:focus-visible{outline:3px solid #3a86ff;outline-offset:2px}
 .alb img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:12px;background:#0b2545}
 .alb span{font-size:13px;line-height:1.4;padding:0 4px 4px}
-.lb{position:fixed;inset:0;background:rgba(8,14,26,.92);z-index:80;display:flex;flex-direction:column}
-.lb[hidden]{display:none}
+#lb{position:fixed;inset:0;background:rgba(8,14,26,.92);z-index:80;display:flex;flex-direction:column}
+#lb[hidden]{display:none}
 .lb-top{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff}
 .lb-top b{flex:1;font-size:15px;font-weight:700}
 .lb-img{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 12px 12px}
 .lb-img img{max-width:min(100%,900px);height:auto;border-radius:12px}
-.lb .pill{background:#fff;color:#0b2545}
+#lb .pill{background:#fff;color:#0b2545}
 .lb-nav{display:flex;gap:10px;justify-content:center;padding:0 0 14px}
 </style>
 <section class="view" id="v-album"><div class="wrap">
@@ -489,7 +507,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="画像を大きく見る"><div class="lb-top"><b id="lbCap"></b><button class="pill" id="lbSave">保存</button><a class="pill" id="lbNote" target="_blank" rel="noopener">記事 ↗</a><button class="pill" id="lbX" aria-label="閉じる">✕</button></div>
 <div class="lb-img"><img id="lbImg" alt=""></div><div class="lb-nav"><button class="pill" id="lbP">← 前へ</button><button class="pill" id="lbN">次へ →</button></div></div>
 <section class="view" id="v-heroes"><div class="wrap">
-  <div class="head"><h2>英雄一覧</h2><span class="serif serif-sub">Heroes</span></div>
+  <div class="head"><h2>英雄一覧</h2><span class="serif serif-sub">Heroes</span><a class="gl" data-guide href="https://note.com/howasaba_inu" target="_blank" rel="noopener">📖 使い方ガイド <span class="ar">↗</span></a></div>
   <p class="lead">全英雄のスキルをまとめたﾖ。タップすると探検スキル・遠征スキル・専用装備まで見られるﾈ。数値は最大レベルのとき。</p>
   <div class="hflt" id="hFlt"></div>
   <div class="hgrid" id="hGrid"></div>
@@ -520,7 +538,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 .alt{font-size:14px;margin:2px 0 8px;line-height:1.7}.alt b{white-space:nowrap}
 </style>
 <section class="view" id="v-pets"><div class="wrap">
-  <div class="head"><h2>ペット一覧</h2><span class="serif serif-sub">Pets</span></div>
+  <div class="head"><h2>ペット一覧</h2><span class="serif serif-sub">Pets</span><a class="gl" data-guide href="https://note.com/howasaba_inu" target="_blank" rel="noopener">📖 使い方ガイド <span class="ar">↗</span></a></div>
   <p class="lead">全14匹のペットをまとめたﾖ。スキルの数値は最大レベルのとき（各ペットの「レベル別の効果」で途中の数値も見られるﾈ）。前のペットを育てないと次が捕まえられないから、解放条件もチェックしてね。</p>
     <div class="calc" id="pCalc"><h3>スキルMAXまでのコスト計算</h3><p class="note" style="margin:0">ペットと今のレベルを選ぶと、目標まで必要な素材が出るﾖ。スキルはLv.10ごとの「突破」で1つ上がるﾈ。</p>
   <div class="cf"><div><label for="pcPet">ペット</label><select id="pcPet" class="fld"></select></div>
@@ -536,7 +554,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
   <p class="note">※解放日は目安。鯖によって前後するﾖ。</p></div>
 </div></section>
 <section class="view" id="v-experts"><div class="wrap">
-  <div class="head"><h2>専門家一覧</h2><span class="serif serif-sub">Experts</span></div>
+  <div class="head"><h2>専門家一覧</h2><span class="serif serif-sub">Experts</span><a class="gl" data-guide href="https://note.com/howasaba_inu" target="_blank" rel="noopener">📖 使い方ガイド <span class="ar">↗</span></a></div>
   <p class="lead">曙光学園の専門家11人。担当コンテンツ・解放時期・育成の重さ・スキルをまとめたﾖ。</p>
     <div class="calc" id="eCalc"><h3>専門家の育成コスト計算</h3><p class="note" style="margin:0">好感度レベルとスキルの「今」と「目標」を入れると、必要な好感度・専門家の印・学識の書が出るﾖ。</p>
   <div class="cf"><div><label for="ecEx">専門家</label><select id="ecEx" class="fld"></select></div>
