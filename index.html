@@ -34,7 +34,15 @@ button{cursor:pointer}
 }</style>
 <style>.fbbox{margin:40px 0 0;padding:18px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.8}.fbbox h3{margin:0 0 4px;font-size:17px}.fbbox p{margin:0 0 6px}.fbbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 8px}</style>
 <script>try{var t=localStorage.getItem("howasaba_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<style>.thm{flex-shrink:0;margin-left:6px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.thm:hover{background:var(--mist)}@media(max-width:600px){.thm{position:sticky;right:0;width:34px;height:34px;font-size:16px;background:var(--bg)}}</style>
+<style>.thm{flex-shrink:0;margin-left:6px;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;line-height:1}
+.thm span{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;opacity:.45;transition:background .2s,opacity .2s}
+.thm span.on{opacity:1;background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+@media(max-width:600px){.thm{position:sticky;right:0;font-size:14px;background:var(--bg)}.thm span{width:26px;height:26px}}
+html[data-theme=light]{color-scheme:light!important;--bg:#fbfbfc;--mist:#eef0f3;--card:#f4f5f7;--ink:#1b1b1d;--sub:#6b6e75;--line:#e2e4e8;--pill:#161618;--pillink:#fff}
+html[data-theme=dark]{color-scheme:dark!important;--bg:#0f1012;--mist:#1a1c20;--card:#17191c;--ink:#ececee;--sub:#9a9da4;--line:#2a2d32;--pill:#f2f2f4;--pillink:#111}
+html[data-theme=light] .shs{background:#eef7f1;border-color:#bfe3cc}html[data-theme=dark] .shs{background:#14271c;border-color:#2a5a3c}
+html[data-theme=light] .chipbox,html[data-theme=light] .tip{background:#fff8e6;border-color:#f0d48a}html[data-theme=dark] .chipbox,html[data-theme=dark] .tip{background:#2b2410;border-color:#5a4a1a}
+html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 </head>
 <body>
 
@@ -65,7 +73,7 @@ button{cursor:pointer}
   <a class="t" href="#experts" data-v="experts">専門家</a>
   <a class="t" href="#pets" data-v="pets">ペット</a>
   <a class="t" href="#album" data-v="album">画像アルバム</a>
-  <button class="thm" id="themeBtn" type="button" aria-label="ライト／ダーク切り替え" title="ライト／ダーク切り替え">🌙</button>
+  <button class="thm" id="themeBtn" type="button" aria-label="ライト／ダーク切り替え" title="ライト／ダーク切り替え"><span class="sun">☀️</span><span class="moon">🌒</span></button>
 </div></nav>
 
 <style>
@@ -1266,7 +1274,7 @@ const t="【ホワサバの犬ツール】\n種類：バグ / 修正 / 要望 / 
 try{await navigator.clipboard.writeText(t);m.textContent="コピーしたﾖ。質問箱に貼ってね"}catch(e){window.prompt("このメモをコピーしてね",t)}setTimeout(()=>m.textContent="",4000)})}</script>
 <script>(function(){var b=document.getElementById("themeBtn"),r=document.documentElement,mq=matchMedia("(prefers-color-scheme: dark)");
 function cur(){var t=r.getAttribute("data-theme");return t==="light"||t==="dark"?t:(mq.matches?"dark":"light")}
-function paint(){var d=cur()==="dark";b.textContent=d?"☀️":"🌙";b.setAttribute("aria-label",d?"ライトモードにする":"ダークモードにする");b.title=b.getAttribute("aria-label")}
+function paint(){var d=cur()==="dark";b.querySelector(".sun").classList.toggle("on",!d);b.querySelector(".moon").classList.toggle("on",d);b.setAttribute("aria-label",d?"いまはダーク。押すとライトになるﾖ":"いまはライト。押すとダークになるﾖ");b.title=b.getAttribute("aria-label")}
 b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("howasaba_theme",n)}catch(e){}paint()});
 mq.addEventListener("change",paint);paint()})();</script>
 </body>
