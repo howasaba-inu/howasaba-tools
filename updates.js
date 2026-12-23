@@ -1,0 +1,11 @@
+/* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
+   [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
+window.HOWA_UP=[
+["2026-12-23","new","トップに「アップデート情報」を追加","Added this update list to the home page",""],
+["2026-12-23","new","日本時間とUTCを変換できる「時刻変換」を追加","New tool: convert between Japan time and UTC","#time"],
+["2026-12-23","new","英語版を追加。右上の🌐で切り替えられるﾖ","English version added. Switch languages with 🌐 at the top right",""],
+["2026-12-23","fix","SvSまで5日以上あるとき、2時間シールドの枚数が正しく出ないことがあったのを修正","Fixed the 2h shield count when SvS was more than 5 days away","#svs"],
+["2026-12-20","new","キリ番つきの訪問者カウンターを追加","Added a visitor counter with lucky numbers",""],
+["2026-12-20","new","ライト／ダークの切り替えを追加","Added light and dark modes",""],
+["2026-12-20","new","ホワサバの犬ツールを公開","Howasaba Tools is live",""]
+];
