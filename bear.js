@@ -8,13 +8,13 @@ const $=id=>document.getElementById(id),cv=$("brCv");if(!cv)return;
 let cx=cv.getContext("2d"); // 道具の絵を描くあいだだけ、別のキャンバスに切り替える
 /* s=1辺のマス数, z=領地が中心から何マス広がるか, h=高さ(マス幅の半分に対する比) */
 const TY={
- city:{n:_t("都市"),s:2,h:.8},flag:{n:_t("旗"),s:1,z:3,h:.3},trap:{n:_t("同盟罠"),s:3,h:.3},
- hq:{n:_t("本部"),s:3,z:7,h:1.25},mine:{n:_t("大型採取場"),s:3,h:.6},res:{n:_t("同盟資源"),s:2,h:.4},rock:{n:_t("置けないマス"),s:1,h:.7}};
+ city:{n:_t("都市"),s:2,h:.2},flag:{n:_t("旗"),s:1,z:3,h:.3},trap:{n:_t("同盟罠"),s:3,h:.3},
+ hq:{n:_t("本部"),s:3,z:7,h:.6},mine:{n:_t("大型採取場"),s:3,h:.6},res:{n:_t("同盟資源"),s:2,h:.4},rock:{n:_t("置けないマス"),s:1,h:.7}};
 const KEYS=["city","flag","trap","hq","mine","res","rock"]; // 共有リンクが番号で覚えるので、順番は変えない（足すときは後ろへ）
-const COL=[null,"#86b8ff","#7fe3c4","#ffd98a","#ffab70","#ff9aa8","#c9aeff","#f4f8ff"]; // 0=自動（罠からの近さ）
+const COL=[null,"#58b4f2","#56d07f","#ffd257","#ff9142","#f2606b","#b583f0","#f3f8ff"]; // 0=自動（罠からの近さ）
 const CN=["自動","青","緑","黄","オレンジ","赤","紫","白"].map(k=>_t(k));
-const FIX={flag:"#e8eefb",trap:"#dfe9fb",hq:"#5f95ee",mine:"#56c7b4",res:"#b79cf2",rock:"#8a97b4"};
-const LIM=60,MAXO=500,TILT=.68; // TILT=ひし形の縦÷横。ゲーム画面を測ると約0.68
+const FIX={flag:"#2f86e0",trap:"#8ea3c8",hq:"#3f7fe0",mine:"#4fd0c4",res:"#c98a4b",rock:"#8a97b4"};
+const LIM=60,MAXO=500,TILT=.707; // TILT=ひし形の縦÷横。ゲームのマップ画面で、となりのマスとの間隔を測ると 70:49.5
 const FONT='"Zen Kaku Gothic New",system-ui,sans-serif';
 const KEY="howasaba_bear";
 
@@ -94,7 +94,9 @@ function rect(o){const s=TY[o.t].s,p=turn(o.x,o.y),q=turn(o.x+s,o.y+s);return[Ma
 const high=o=>flat?0:TY[o.t].h*zoom;
 
 /* ---------- 描画 ----------
-   夜の雪原に、灯りのついた家が並ぶ模型のイメージ。図形はぜんぶここで描いていて、ゲームの画像は使わない。 */
+   ゲームのマップの雰囲気（青い雪原、紺の太いフチ、紺の名札）に寄せつつ、図形はぜんぶここで自作している。
+   ゲームの画像やアイコンは使わない・なぞらない。建物は自分のマスの中におさめる（うしろのマスがかくれないように）。 */
+const INK="#1b2850",STONE="#eef3fb",WOOD="#b9743c";
 const rgb=c=>{const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255]};
 /* k<1で夜の紺に、k>1で雪の白に近づける */
 const shade=(c,k)=>{const t=k<1?[14,24,56]:[255,255,255],m=k<1?1-k:k-1;return`rgb(${rgb(c).map((v,i)=>Math.round(v+(t[i]-v)*m)).join()})`};
@@ -103,74 +105,93 @@ function poly(P,f,st,lw){path(P);if(f){cx.fillStyle=f;cx.fill()}if(st){cx.stroke
 const lift=(p,h)=>[p[0],p[1]-h],mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
 const quad=(a,b,s,i)=>[view(a+i,b+i),view(a+s-i,b+i),view(a+s-i,b+s-i),view(a+i,b+s-i)]; // 手前・右・奥・左
 function glow(x,y,r,c,a){const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)}
-/* 箱：壁2面と上の面。灯り(win)は窓の列の数 */
-function box(a,b,s,i,h0,h,c,win){const[F,R,B,L]=quad(a,b,s,i),z=zoom;
- [[L,F,.38],[F,R,.55]].forEach(([p,q,k])=>{const g=cx.createLinearGradient(0,p[1]-h0-h,0,q[1]-h0);g.addColorStop(0,shade(c,k));g.addColorStop(1,shade(c,k*.55));poly([lift(p,h0),lift(q,h0),lift(q,h0+h),lift(p,h0+h)],g);
-  if(win&&z>7)for(let n=0;n<win;n++){const t=(n+.5)/win,w=.12/win*2,u=mix(p,q,t-w/2),v=mix(p,q,t+w/2),lo=h0+h*.28,hi=h0+h*.66;poly([lift(u,lo),lift(v,lo),lift(v,hi),lift(u,hi)],k<.5?"#ffbf5e":"#ffdf96")}});
- return[F,R,B,L].map(p=>lift(p,h0+h))}
-/* 屋根：4枚の面と、雪のふち */
-function roof(T,c,up,on){const m=lift(mix(T[0],T[2],.5),up),K=[.86,1.12,1.3,.98]; // 手前右・奥右・奥左・手前左
- for(const i of[1,2,0,3])poly([T[i],T[(i+1)%4],m],shade(c,K[i]),shade(c,K[i]),.6);
- poly(T,null,on?"#fff":"rgba(255,255,255,.75)",on?Math.max(2.5,zoom*.18):Math.max(.8,zoom*.07))}
-function crystal(x,y,w,h,c){poly([[x-w,y-h*.35],[x,y],[x,y-h]],shade(c,.72));poly([[x,y],[x+w,y-h*.35],[x,y-h]],shade(c,1.45));}
+/* 太いフチつきの多角形 */
+const ol=(P,f,w)=>poly(P,f,INK,Math.max(.8,zoom*(w||.1)));
+/* 箱：壁2面と上の面。hb=床の高さ */
+function box(a,b,s,hb,h,c,top){const[F,R,B,L]=quad(a,b,s,0),U=[F,R,B,L].map(p=>lift(p,hb+h));
+ if(h){ol([lift(L,hb),lift(F,hb),U[0],U[3]],shade(c,.66));ol([lift(F,hb),lift(R,hb),U[1],U[0]],shade(c,.9))}
+ if(top)ol(U,top);return U}
+/* 壁の窓。side 0=左の壁, 1=右の壁 */
+function win(a,b,s,hb,h,side,t,w){const q=quad(a,b,s,0),p=side?q[0]:q[3],e=side?q[1]:q[0],u=mix(p,e,t-w/2),v=mix(p,e,t+w/2);poly([lift(u,hb),lift(v,hb),lift(v,hb+h),lift(u,hb+h)],"#ffc24d",INK,Math.max(.5,zoom*.05))}
+/* 三角屋根と、てっぺんの雪 */
+function roof(T,c,up){const m=lift(mix(T[0],T[2],.5),up),K=[.82,1.25,1.4,1.12];
+ for(const i of[1,2,0,3])poly([T[i],T[(i+1)%4],m],shade(c,K[i]));
+ const q=[T[3],T[0],T[1]];ol(up?[...q,m]:T,null);if(up){cx.strokeStyle=INK;cx.lineWidth=Math.max(.6,zoom*.06);cx.beginPath();cx.moveTo(...T[0]);cx.lineTo(...m);cx.stroke();
+  const n=[mix(m,T[3],.36),lift(mix(m,mix(T[3],T[0],.5),.3),-zoom*.05),mix(m,T[0],.34),lift(mix(m,mix(T[0],T[1],.5),.3),-zoom*.05),mix(m,T[1],.36),m];poly(n,"#fff",INK,Math.max(.5,zoom*.05))}
+ return m}
+function house(a,b,s,c,h,up){const z=zoom;const T=box(a,b,s,0,h,STONE);
+ if(z>6){win(a,b,s,h*.25,h*.42,0,.3,.2);win(a,b,s,h*.25,h*.42,0,.72,.2);win(a,b,s,0,h*.62,1,.5,.3)}
+ const e=quad(a-.08,b-.08,s+.16,0).map(p=>lift(p,h));return roof(e,c,up)}
+function crystal(x,y,w,h,c){poly([[x-w,y-h*.35],[x,y],[x,y-h]],shade(c,.72));poly([[x,y],[x+w,y-h*.35],[x,y-h]],shade(c,1.4));ol([[x-w,y-h*.35],[x,y],[x+w,y-h*.35],[x,y-h]],null)}
 function paw(x,y,r,c){cx.fillStyle=c;const e=(a,b,w,h)=>{cx.beginPath();cx.ellipse(x+a*r,y+b*r,w*r,h*r,0,0,7);cx.fill()};e(0,.28,.42,.3);e(-.52,-.08,.17,.2);e(-.19,-.34,.17,.21);e(.19,-.34,.17,.21);e(.52,-.08,.17,.2)}
-function thing(o,ghost){const[a,b,s]=rect(o),h=high(o),on=o===sel,z=zoom,ng=ghost==="ng",c=ng?"#ff5d6c":color(o),t=o.t;
- cx.save();if(ghost)cx.globalAlpha=.75;
- const m=view(a+s/2,b+s/2),X=m[0],Y=m[1]-h,k=flat?1:TILT;
- if(!flat)poly(quad(a,b,s,-.02).map(p=>[p[0]+z*.12,p[1]+z*.16]),"rgba(6,12,34,.28)"); // 影
- if(on)glow(m[0],m[1],z*s*1.7,"255,255,255",.55);
- if(t==="trap"){
-  const T=box(a,b,s,.05,0,h,c),rx=z*(flat?1.75:1.8);poly(T,shade(c,1),on?"#fff":"rgba(255,255,255,.9)",on?3:1);
-  glow(X,Y,z*3.4,"255,150,70",.42);
-  const ring=(q,f)=>{cx.beginPath();cx.ellipse(X,Y,rx*q,rx*q*k,0,0,7);cx.fillStyle=f;cx.fill()};
-  ring(1,"#7d8fb8");ring(.86,"#ffb25e");ring(.8,"#1a2142");
-  const g=cx.createRadialGradient(X,Y,0,X,Y,rx*.8);g.addColorStop(0,"rgba(255,150,70,.6)");g.addColorStop(1,"rgba(255,120,60,.08)");ring(.8,g);
-  paw(X,Y,rx*.5,ng?"#ff5d6c":"#ffe3b8");
-  for(let i=0;i<18;i++){const q=i/18*Math.PI*2-.2,x=X+Math.cos(q)*rx*.94,y=Y+Math.sin(q)*rx*.94*k,w=z*.12;crystal(x,y+w*.6,w,z*(flat?.3:.5),"#a9c6f5")}
- }else if(t==="flag"){
-  const T=box(a,b,s,.12,0,h,"#9fb0d6");poly(T,ng?c:"#eef4ff",on?"#fff":null,2);
-  const f=ng?"#ff5d6c":"#ff7a59",g=ng?"#c93b4a":"#e2503f";
-  if(flat){poly([[X-z*.35,Y-z*.45],[X+z*.45,Y-z*.1],[X-z*.35,Y+z*.25]],f);cx.strokeStyle="#5b6a94";cx.lineWidth=Math.max(1,z*.12);cx.beginPath();cx.moveTo(X-z*.35,Y-z*.5);cx.lineTo(X-z*.35,Y+z*.5);cx.stroke()}
-  else{glow(X+z*.3,Y-z*1.1,z*1.1,"255,120,80",.35);cx.strokeStyle="#f3f7ff";cx.lineCap="round";cx.lineWidth=Math.max(1,z*.1);cx.beginPath();cx.moveTo(X,Y);cx.lineTo(X,Y-z*1.5);cx.stroke();
-   poly([[X,Y-z*1.45],[X+z*.45,Y-z*1.33],[X+z*.45,Y-z*.78],[X,Y-z*.72]],f);poly([[X+z*.45,Y-z*1.33],[X+z*.9,Y-z*1.38],[X+z*.7,Y-z*1.08],[X+z*.9,Y-z*.8],[X+z*.45,Y-z*.78]],g)}
+function thing(o,ghost){const[a,b,s]=rect(o),on=o===sel,z=zoom,ng=ghost==="ng",c=ng?"#f2606b":color(o),t=o.t,k=flat?1:TILT;
+ cx.save();if(ghost)cx.globalAlpha=.75;cx.lineJoin="round";
+ const m=view(a+s/2,b+s/2),X=m[0],Y=m[1],Q=quad(a,b,s,.05);
+ const ell=(x,y,q,f,line)=>{cx.beginPath();cx.ellipse(x,y,q,q*k,0,0,7);if(f){cx.fillStyle=f;cx.fill()}if(line){cx.strokeStyle=INK;cx.lineWidth=line;cx.stroke()}};
+ /* 足もとのマス。色分けと、何マス使うかがひと目でわかるように */
+ if(on)glow(X,Y,z*s*1.6,"255,255,255",.7);
+ const g=t==="city"||ng?c:t==="flag"?"#7fc0ff":"#cfe0fb";
+ poly(Q,`rgba(${rgb(g).join()},${t==="city"||ng?.5:.34})`,on?"#fff":`rgba(${rgb(g).join()},.95)`,on?Math.max(2.5,z*.16):Math.max(.8,z*.07));
+ if(t==="city"){
+  if(flat)roof(quad(a,b+.42,s,.42).map((p,i)=>p),c,0);
+  else{cx.beginPath();cx.ellipse(X+z*.1,Y-z*.18,z*1.15,z*.62,0,0,7);cx.fillStyle="rgba(20,34,84,.3)";cx.fill();house(a+.72,b+.72,1.02,c,z*.62,z*.72)}
+ }else if(t==="trap"){ // 丸い石の囲い
+  const R=z*(flat?1.75:1.85),h=flat?0:z*.62,y=Y-z*(flat?0:.12);
+  cx.beginPath();cx.ellipse(X+z*.12,y+z*.2,R*1.06,R*k*1.06,0,0,7);cx.fillStyle="rgba(20,34,84,.32)";cx.fill();
+  const lw=Math.max(.9,z*.11);
+  if(h){cx.beginPath();cx.ellipse(X,y,R,R*k,0,0,Math.PI);cx.ellipse(X,y-h,R,R*k,0,Math.PI,0,true);cx.closePath();const w=cx.createLinearGradient(X-R,0,X+R,0);w.addColorStop(0,"#5b6d99");w.addColorStop(.6,"#8b9dc6");w.addColorStop(1,"#a9b9da");cx.fillStyle=w;cx.fill();cx.strokeStyle=INK;cx.lineWidth=lw;cx.stroke();
+   cx.strokeStyle="rgba(27,40,80,.45)";cx.lineWidth=Math.max(.5,z*.05);for(let i=1;i<9;i++){const q=i/9*Math.PI,x=X+Math.cos(q)*R,v=y+Math.sin(q)*R*k;cx.beginPath();cx.moveTo(x,v-h*(i%2?.5:1));cx.lineTo(x,v-h*(i%2?0:.5));cx.stroke()}}
+  ell(X,y-h,R,"#e6edfa",lw);ell(X,y-h,R*.76,"#4a5c8c",lw*.8);
+  cx.save();cx.beginPath();cx.ellipse(X,y-h,R*.76,R*.76*k,0,0,7);cx.clip();ell(X,y-h*.35,R*.74,"#a8d4f7",lw*.5);paw(X,y-h*.3,R*.36,ng?"#f2606b":"#fff");cx.restore();
+  /* 胸壁と、手前の木の門 */
+  for(let i=0;i<14;i++){const q=(i+.5)/14*Math.PI*2,x=X+Math.cos(q)*R*.88,v=y-h+Math.sin(q)*R*.88*k,w=z*.17;ol([[x-w,v],[x+w,v],[x+w,v-z*(flat?.22:.34)],[x-w,v-z*(flat?.22:.34)]],"#fff",.06)}
+  if(h){const v=y+R*k;ol([[X-z*.42,v],[X+z*.42,v],[X+z*.42,v-h*.9],[X,v-h*1.25],[X-z*.42,v-h*.9]],WOOD);cx.strokeStyle=INK;cx.lineWidth=Math.max(.5,z*.05);cx.beginPath();cx.moveTo(X,v);cx.lineTo(X,v-h*1.2);cx.stroke()}
+ }else if(t==="flag"){ // たれ幕の旗
+  const f=ng?"#f2606b":FIX.flag,q=flat?.62:1,y=flat?Y+z*.45:Y+z*.12,T=y-z*1.75*q,w=z*.52*q;
+  if(!flat){cx.beginPath();cx.ellipse(X,y,z*.42,z*.2,0,0,7);cx.fillStyle="rgba(20,34,84,.4)";cx.fill()}
+  const bar=(P,l,cl)=>{cx.strokeStyle=cl;cx.lineWidth=l;cx.lineCap="round";cx.beginPath();cx.moveTo(...P[0]);cx.lineTo(...P[1]);cx.stroke()};
+  for(const[l,cl]of[[.26,INK],[.12,"#dfe9fb"]]){bar([[X,y],[X,T-z*.12]],z*l*q,cl);bar([[X-w*1.15,T],[X+w*1.15,T]],z*l*q,cl)}
+  const P=[[X-w,T+z*.04],[X+w,T+z*.04],[X+w,T+z*1.05*q],[X,T+z*1.38*q],[X-w,T+z*1.05*q]];ol(P,f);poly([[X,T+z*.08],[X+w*.9,T+z*.08],[X+w*.9,T+z*1.02*q],[X,T+z*1.3*q]],shade(f,.8));paw(X,T+z*.6*q,z*.34*q,"#fff");
  }else if(t==="hq"){
-  const T=box(a,b,s,.06,0,h*.5,c,4);poly(T,shade(c,1.75));
-  if(flat)roof(quad(a,b,s,.6),c,0,on);
-  else{const U=box(a,b,s,.6,h*.5,h*.75,c,2);roof(U,c,z*.9,on);const y=mix(U[0],U[2],.5)[1]-z*.9;glow(X,y,z*1.6,"255,214,130",.8);cx.fillStyle="#fff3cf";cx.beginPath();cx.arc(X,y,z*.16,0,7);cx.fill()}
- }else if(t==="mine"||t==="res"){
-  const T=box(a,b,s,.08,0,h*.6,t==="mine"?"#7c93c4":"#8f86c9"),y=Y+h*.4;poly(T,"#eaf1ff",on?"#fff":null,3);glow(X,y-z*.3,z*s*.8,rgb(c).join(),.6);
-  const q=s/3;if(flat)[[-.7,.1,.7],[.7,.2,.75],[0,.5,1]].forEach(p=>crystal(X+p[0]*z*q,y+p[1]*z*q,z*.45*q,z*1.4*q*p[2],c));
-  else[[-.05,-.35,1.1],[-1,.1,.8],[1,.15,.85],[-.45,.55,.7],[.5,.6,.95]].forEach(p=>crystal(X+p[0]*z*q,y+p[1]*z*q,z*.42*q,z*1.9*q*p[2],c));
- }else if(t==="rock"){
-  if(flat)poly(quad(a,b,s,.06),shade(c,.8));const w=flat?.42:.82,y=m[1]+(flat?z*.4:z*.35),u=flat?z*.95:z*1.6;
-  poly([[X-z*w,y-z*.25],[X,y+(flat?0:z*.25)],[X-z*.05,y-u]],shade(c,.6));poly([[X,y+(flat?0:z*.25)],[X+z*w,y-z*.25],[X-z*.05,y-u]],shade(c,.95));
-  poly([[X-z*w*.42,y-u*.58],[X-z*.08,y-u*.5],[X+z*.12,y-u*.62],[X+z*w*.38,y-u*.56],[X-z*.05,y-u]],"#f7fbff");
- }else{ // 都市
-  const T=flat?quad(a,b,s,.08):box(a,b,s,.08,0,h,c,3);roof(T,c,flat?0:z*.22,on)}
+  if(flat)roof(quad(a,b,s,.55),c,0);
+  else{cx.beginPath();cx.ellipse(X+z*.1,Y+z*.1,z*2.2,z*1.3,0,0,7);cx.fillStyle="rgba(20,34,84,.3)";cx.fill();
+   box(a+.55,b+.55,1.95,0,z*.55,STONE,"#fff");win(a+.55,b+.55,1.95,0,z*.42,1,.5,.18);
+   house(a+1.65,b+.8,.62,c,z*1.25,z*.6);house(a+.8,b+1.65,.62,c,z*1.25,z*.6);house(a+1.05,b+1.05,1,c,z*1.35,z*.9)}
+ }else if(t==="mine"){
+  const q=1.15,y=Y+z*.35;if(!flat){cx.beginPath();cx.ellipse(X,y,z*1.7,z*.85,0,0,7);cx.fillStyle="rgba(20,34,84,.3)";cx.fill()}
+  [[-.1,-.55,1.05],[-1,-.1,.8],[.95,-.05,.85],[-.45,.4,.65],[.45,.45,.8]].forEach(p=>crystal(X+p[0]*z*q,y+p[1]*z*(flat?1.2:.9),z*.5,z*1.7*p[2],c));
+ }else if(t==="res"){ // 丸太
+  const y=Y-z*.15,log=(x,v)=>{const r=z*.36,l=z*.95;ol([[x,v-r],[x+l,v-r-l*.5],[x+l+r*.5,v-l*.5],[x+l,v+r-l*.5],[x,v+r]],shade(c,.85));cx.beginPath();cx.ellipse(x,v,r*.92,r,0,0,7);cx.fillStyle="#ffe2ad";cx.fill();cx.strokeStyle=INK;cx.lineWidth=Math.max(.8,z*.1);cx.stroke();cx.beginPath();cx.ellipse(x,v,r*.4,r*.45,0,0,7);cx.lineWidth=Math.max(.5,z*.05);cx.strokeStyle=WOOD;cx.stroke()};
+  log(X-z*.15,y-z*.1);log(X-z*.8,y+z*.2);log(X-z*.2,y+z*.5);log(X-z*.48,y-z*.32+z*.05);
+ }else{ // 山
+  const w=flat?.42:.72,y=Y+z*(flat?.38:.42),u=z*(flat?.85:1.35);
+  poly([[X-z*w,y-z*.12],[X,y],[X-z*.05,y-u]],shade(c,.75));poly([[X,y],[X+z*w,y-z*.12],[X-z*.05,y-u]],shade(c,1.15));
+  poly([[X-z*w*.4,y-u*.58],[X-z*.08,y-u*.48],[X+z*.12,y-u*.62],[X+z*w*.38,y-u*.56],[X-z*.05,y-u]],"#fff");ol([[X-z*w,y-z*.12],[X,y],[X+z*w,y-z*.12],[X-z*.05,y-u]],null)}
  cx.restore()}
-/* 名前を1〜3行に分けて、ひし形（平面のときは四角）からはみ出さない、いちばん大きい字で書く */
-function label(o){const T=TY[o.t],s=T.s,t=o.n;if(!t||s<2)return;
- const[a,b]=rect(o),m=view(a+s/2,b+s/2),X=m[0],Y=m[1]-high(o)-(o.t==="city"&&!flat?zoom*.12:0),ch=[...t],R=s*zoom;let L=null,fs=0;
- cx.font=`700 20px ${FONT}`;
- for(let n=1;n<=Math.min(3,ch.length);n++){const k=Math.ceil(ch.length/n),l=[];for(let i=0;i<ch.length;i+=k)l.push(ch.slice(i,i+k).join(""));
-  const w=Math.max(...l.map(x=>cx.measureText(x).width))/20,h=l.length*1.08,f=flat?Math.min(R*1.3/w,R*1.3/h):1.02*R/(w/2+h/2/TILT);
-  if(f>fs*1.05){fs=f;L=l}}
- fs=Math.min(fs,zoom*1.05,28);if(fs<4)return;
- cx.font=`700 ${fs}px ${FONT}`;cx.textAlign="center";cx.textBaseline="middle";const dark=o.t==="city";
- L.forEach((r,i)=>{const y=Y+(i-(L.length-1)/2)*fs*1.08;if(!dark){cx.strokeStyle="rgba(12,20,50,.85)";cx.lineWidth=fs*.3;cx.lineJoin="round";cx.strokeText(r,X,y)}cx.fillStyle=dark?"#101b3d":"#fff";cx.fillText(r,X,y)})}
+/* 名札。幅はマス4つぶん(=3.9)、高さは1.3までなら、となりの都市の名札と重ならない */
+function label(o){const T=TY[o.t],t=o.n||(["trap","hq","mine","res"].includes(o.t)?T.n:"");if(!t||T.s<2)return;
+ const[a,b,s]=rect(o),z=zoom,m=view(a+s/2,b+s/2),X=m[0],ch=[...t],W0=z*(flat?s*1.32:s*1.95);cx.font=`700 20px ${FONT}`;let L=null,fs=0;
+ for(let n=1;n<=2&&n<=ch.length;n++){const q=Math.ceil(ch.length/n),l=[];for(let i=0;i<ch.length;i+=q)l.push(ch.slice(i,i+q).join(""));
+  const w=Math.max(...l.map(x=>cx.measureText(x).width))/20,f=Math.min((W0-z*.25)/w,z*(n>1?.6:.74));if(f>fs*1.15){fs=f;L=l}}
+ fs=Math.min(fs,20*Math.max(1,z/24));if(fs<3.5)return;
+ cx.font=`700 ${fs}px ${FONT}`;const w=Math.max(...L.map(x=>cx.measureText(x).width))+fs*.7,h=L.length*fs*1.08+fs*.22,on=o===sel;
+ const Y=o.t==="city"?m[1]+z*(flat?.78:.8):m[1]+z*(flat?s*.7-.5:s*TILT-.8);
+ cx.beginPath();cx.roundRect(X-w/2,Y-h/2,w,h,Math.min(fs*.35,h/2));cx.fillStyle=on?"#fff":"rgba(28,45,96,.84)";cx.fill();cx.strokeStyle=on?INK:o.t==="city"?color(o):"#8fc4ff";cx.lineWidth=Math.max(.7,fs*.08);cx.stroke();
+ cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle=on?INK:"#e4f2ff";L.forEach((x,i)=>cx.fillText(x,X,Y+(i-(L.length-1)/2)*fs*1.08+fs*.04))}
 const SNOW=Array.from({length:90},(_,i)=>[(i*.618034)%1,(i*.754878+.1)%1,.5+(i*.324718)%1]); // 決まった位置の雪（描き直してもちらつかない）
 function paint(w,h){
- const g=cx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#101b45");g.addColorStop(.45,"#28457f");g.addColorStop(1,"#5c86bd");cx.fillStyle=g;cx.fillRect(0,0,w,h);
- /* オーロラ */
- [[.2,.02,.6,"92,240,205",.42],[.62,-.04,.55,"120,160,255",.45],[.95,.1,.5,"190,130,255",.36]].forEach(q=>{cx.save();cx.translate(w*q[0],h*q[1]);cx.scale(1.5,.62);const e=Math.max(w,h)*q[2];glow(0,0,e,q[3],q[4]);cx.restore()});
  const S=land(),E=LIM;
- cx.strokeStyle="rgba(200,222,255,.13)";cx.lineWidth=.7;cx.beginPath();for(let i=-E;i<=E;i++){cx.moveTo(...proj(i,-E));cx.lineTo(...proj(i,E));cx.moveTo(...proj(-E,i));cx.lineTo(...proj(E,i))}cx.stroke();
+ cx.fillStyle="#6189d6";cx.fillRect(0,0,w,h);
+ /* 雪原のまだら（地図といっしょに動く） */
+ for(let i=0;i<70;i++){const q=SNOW[i],u=(q[0]*2-1)*E,v=(q[1]*2-1)*E,p=proj(u,v),R=zoom*(3+q[2]*5);if(p[0]<-R*3||p[0]>w+R*3||p[1]<-R*3||p[1]>h+R*3)continue;
+  cx.fillStyle=i%3?"rgba(66,104,186,.42)":"rgba(132,170,238,.4)";cx.beginPath();for(let n=0;n<=120;n++){const t=n/120*Math.PI*2,e=R*(1+.22*Math.sin(t*3+i)+.13*Math.sin(t*5+i*2)+.07*Math.sin(t*9+i));cx.lineTo(p[0]+Math.cos(t)*e*1.7,p[1]+Math.sin(t)*e*.8)}cx.fill()}
+ cx.strokeStyle="rgba(225,238,255,.16)";cx.lineWidth=.7;cx.beginPath();for(let i=-E;i<=E;i++){cx.moveTo(...proj(i,-E));cx.lineTo(...proj(i,E));cx.moveTo(...proj(-E,i));cx.lineTo(...proj(E,i))}cx.stroke();
  poly([proj(-E,-E),proj(E,-E),proj(E,E),proj(-E,E)],null,"rgba(255,255,255,.35)");
  if(S.size){const cell=(odd)=>{cx.beginPath();S.forEach(k=>{const[x,y]=k.split(",").map(Number);if(odd&&(x+y)&1)return;[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].forEach((p,i)=>{const q=proj(...p);i?cx.lineTo(...q):cx.moveTo(...q)});cx.closePath()});cx.fill()};
-  /* 領地は、月明かりの雪。市松にうっすら濃淡をつけて、マスを数えやすくする */
-  cx.fillStyle="rgba(214,231,255,.62)";cell(false);cx.fillStyle="rgba(255,255,255,.2)";cell(true);
+  /* 領地。市松にうっすら濃淡をつけて、マスを数えやすくする */
+  cx.fillStyle="rgba(150,190,255,.3)";cell(false);cx.fillStyle="rgba(255,255,255,.07)";cell(true);
   cx.beginPath();S.forEach(k=>{const[x,y]=k.split(",").map(Number);[[-1,0,x,y,x,y+1],[1,0,x+1,y,x+1,y+1],[0,-1,x,y,x+1,y],[0,1,x,y+1,x+1,y+1]].forEach(e=>{if(!S.has((x+e[0])+","+(y+e[1]))){cx.moveTo(...proj(e[2],e[3]));cx.lineTo(...proj(e[4],e[5]))}})});
-  cx.lineCap="round";[[9,.12],[5,.22],[1.8,1]].forEach(q=>{cx.lineWidth=q[0];cx.strokeStyle=`rgba(170,238,255,${q[1]})`;cx.stroke()});cx.lineCap="butt"}
+  cx.lineCap="round";[[11,.16],[6,.3],[2.2,1]].forEach(q=>{cx.lineWidth=q[0];cx.strokeStyle=`rgba(40,140,255,${q[1]})`;cx.stroke()});cx.lineCap="butt"}
  /* 奥から手前へ。どれも正方形で重ならないので、中心の位置だけで前後が決まる */
  const L=O.map(o=>{const r=rect(o);return[r[0]+r[1]+r[2],o]}).sort((p,q)=>q[0]-p[0]).map(p=>p[1]);
  L.forEach(o=>thing(o));L.forEach(label)}
@@ -186,10 +207,10 @@ function fit(){center(W,H-146,14);py+=56;draw()} // 上の56pxは拡大などの
 function size(){const r=cv.getBoundingClientRect();if(!r.width)return;const k=Math.min(3,devicePixelRatio||1),dw=r.width-W,dh=r.height-H;W=r.width;H=r.height;cv.width=W*k;cv.height=H*k;cx.setTransform(k,0,0,k,0,0);if(ready){px+=dw/2;py+=dh/2}}
 
 /* ---------- 操作 ---------- */
-/* その場所にある物。屋根の部分をタップしても当たるように、高さのぶんもずらして見る */
+/* その場所にある物（足もとのマスで見る） */
 function over(X,Y){const L=O.slice().sort((p,q)=>{const a=rect(p),b=rect(q);return a[0]+a[1]+a[2]-b[0]-b[1]-b[2]});
  const inn=(o,h)=>{const[x,y]=unproj(X,Y+h),s=TY[o.t].s;return x>=o.x&&x<o.x+s&&y>=o.y&&y<o.y+s};
- return L.find(o=>inn(o,high(o)))||L.find(o=>inn(o,0))||null}
+ return L.find(o=>inn(o,0))||null}
 /* タップしたマスを含む置き方のうち、置ける近い場所をえらぶ */
 function spot(t,wx,wy,skip){const s=TY[t].s,bx=Math.round(wx-s/2),by=Math.round(wy-s/2);let best=null;
  for(let x=Math.floor(wx)-s+1;x<=Math.floor(wx);x++)for(let y=Math.floor(wy)-s+1;y<=Math.floor(wy);y++)if(fits(t,x,y,skip)){const d=Math.hypot(x+s/2-wx,y+s/2-wy);if(!best||d<best.d)best={x,y,d,ok:true}}
@@ -265,7 +286,7 @@ function listSaves(){const b=$("brSaves");b.textContent="";
 /* 道具ボタン。絵はマップと同じ描き方で、小さなキャンバスに描く */
 const SVG={hand:'<path d="M6 3.5l12.5 9.2-6 .9 3.4 6.2-2.5 1.3-3.3-6.3L6 19z"/>',del:'<path d="M9 19.5h10M5 14.5l8.5-9 5.5 5-8.3 9H9z"/>'};
 function icon(t,c){const keep=[cx,zoom,px,py,rot,flat,sel],k=3,s=TY[t].s;c.width=54*k;c.height=42*k;cx=c.getContext("2d");cx.scale(k,k);rot=0;flat=false;sel=null;px=py=0;zoom={1:15,2:11.5,3:7.2}[s];
- const o={t,x:0,y:0,n:"",c:1},m=view(s/2,s/2);px=27-m[0];py=26-m[1]+({flag:8,hq:2,trap:-1,city:2,rock:3}[t]||1);thing(o);[cx,zoom,px,py,rot,flat,sel]=keep}
+ const o={t,x:0,y:0,n:"",c:1},m=view(s/2,s/2);px=27-m[0];py=26-m[1]+({flag:9,hq:0,trap:1,city:0,rock:7}[t]||0);thing(o);[cx,zoom,px,py,rot,flat,sel]=keep}
 [["hand",_t("えらぶ")],...KEYS.map(k=>[k,TY[k].n]),["del",_t("消しゴム")]].forEach(([t,n])=>{
  const b=document.createElement("button"),l=document.createElement("span");b.type="button";b.dataset.t=t;l.textContent=n;
  if(TY[t]){const c=document.createElement("canvas");c.setAttribute("aria-hidden","true");icon(t,c);b.append(c);b.title=n+" "+TY[t].s+"×"+TY[t].s}
@@ -300,8 +321,8 @@ $("brSave").onclick=()=>{const n=$("brSaveN").value.trim().slice(0,30)||_t("配�
 $("brPng").onclick=async()=>{const keep=[zoom,px,py,sel,cx.getTransform(),cv.width,cv.height],w=1600;sel=null;
  zoom=10;px=py=0;const B=bounds(),h=Math.round(Math.max(900,Math.min(2200,(w-120)*(B[3]-B[1])/(B[2]-B[0])+350)));
  cv.width=w;cv.height=h;cx.setTransform(1,0,0,1,0,0);center(w,h-230,60);py+=165;paint(w,h);
- flakes(w,h,2.6);cx.fillStyle="#fff";cx.textBaseline="alphabetic";cx.textAlign="left";cx.font=`400 58px Marcellus,${FONT}`;cx.fillText("Bear Trap Layout",56,100);
- cx.font=`500 24px ${FONT}`;cx.fillText(_t("ホワサバの犬ツール 熊罠の配置"),58,142);cx.textAlign="right";cx.font=`500 20px ${FONT}`;cx.fillText(_t("個人が作った非公式のツール"),w-48,h-36);
+ flakes(w,h,2.6);cx.fillStyle="#fff";cx.textBaseline="alphabetic";cx.textAlign="left";cx.font=`900 50px ${FONT}`;cx.lineJoin="round";cx.strokeStyle=INK;cx.lineWidth=10;cx.strokeText(_t("熊罠の配置"),56,98);cx.fillText(_t("熊罠の配置"),56,98);
+ cx.font=`500 24px ${FONT}`;cx.fillText(_t("ホワサバの犬ツール"),58,140);cx.textAlign="right";cx.font=`500 20px ${FONT}`;cx.fillText(_t("個人が作った非公式のツール"),w-48,h-36);
  const bl=await new Promise(r=>cv.toBlob(r,"image/png"));
  [zoom,px,py,sel]=keep;cv.width=keep[5];cv.height=keep[6];cx.setTransform(keep[4]);draw();
  if(bl)saveFile(_t("熊罠の配置")+".png",bl,"image/png")};
