@@ -1,6 +1,8 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-24","fix","T11の計算で、出撃部隊容量Lv.5の火晶微粒子が6個少なかったのを修正。兵舎FC8の精錬火晶も1個直したﾖ","Fixed T11 Deployment Capacity Lv. 5, which was 6 Fire Crystal Shards too low, and camp FC8, which was 1 Refined Fire Crystal too high","#mat"],
+["2026-12-24","new","素材計算に「T11スキル」「T12スキル」「領主装備・宝石」を追加。今と目標をえらぶだけで、必要な数が出るﾖ","Added T11 skills, T12 skills, Chief Gear and Chief Charms to the material calculator. Pick your current and target levels to see what you need","#mat"],
 ["2026-12-23","new","パック計算に、ペンギン商会のコイン集めに使う「アイスボール」を追加（1個 約45円）","Added Ice Orbs (Wintertide Penguin Park) to the pack calculator, about $0.28 each","#pack"],
 ["2026-12-23","up","パック計算の単価を見直し（火晶・エナジー石・鋼材など）。ダイヤの数え方も変えたﾖ","Updated pack calculator prices (Fire Crystals, Essence Stones, Steel and more) and how gems are counted. Charm Secrets was mislabeled as Charm Guide","#pack"],
 ["2026-12-23","new","画像アルバムと記事一覧に「T12スキル」を追加（早見表8枚）","Added T12 skills to the album and article list (8 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/nc17dea17234a"],
