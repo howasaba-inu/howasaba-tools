@@ -200,7 +200,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
   <div class="cards">
     <article class="tc"><span class="no serif">01</span><h3>パック計算</h3><p>パックの中身を円に換算して、何円お得かを出す。保存したパックとも比べられる。</p><a class="pill go" href="#pack">使ってみる <span class="ar">↗</span></a></article>
     <article class="tc"><span class="no serif">02</span><h3>日程計算</h3><p>SvS・霜竜の覇者・雪原兵器工場リーグ戦。わかっている日を1つ入れるだけで、全日程と「今どこか」が出る。画像にもできる。</p><a class="pill go" href="#svs">使ってみる <span class="ar">↗</span></a></article>
-    <article class="tc"><span class="no serif">03</span><h3>素材計算</h3><p>溶鉱炉・T11・T12・T12スキル・領主装備。今の状態と目標から、必要な素材と「1日あたりどれだけ」を逆算する。</p><a class="pill go" href="#mat">使ってみる <span class="ar">↗</span></a></article>
+    <article class="tc"><span class="no serif">03</span><h3>素材計算</h3><p>溶鉱炉・T11・T12と兵種スキル・領主装備・領主宝石。今の状態と目標から、必要な素材と「1日あたりどれだけ」を逆算する。</p><a class="pill go" href="#mat">使ってみる <span class="ar">↗</span></a></article>
   <article class="tc"><span class="no serif">04</span><h3>鯖日数</h3><p>今の鯖が何日目かを入れると、次の英雄の世代・ペット・専門家・火晶レベルがあと何日で来るかがわかる。</p><a class="pill go" href="#days">使ってみる <span class="ar">↗</span></a></article>
   <article class="tc"><span class="no serif">05</span><h3>時刻変換</h3><p>日本時間を入れるとUTC（鯖時間）が、UTCを入れると日本時間が出る。日付が変わるときもわかる。</p><a class="pill go" href="#time">使ってみる <span class="ar">↗</span></a></article>
   <article class="tc"><span class="no serif">06</span><h3>英雄一覧</h3><p>全68人の英雄を世代・兵種で絞りこみ。探検・遠征スキルと専用装備のスキルまで見られる。</p><a class="pill go" href="#heroes">見てみる <span class="ar">↗</span></a></article>
@@ -410,8 +410,9 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 .res2 .day b{font-size:22px}
 .tip{background:light-dark(#fff8e6,#2b2410);border:1px solid light-dark(#f0d48a,#5a4a1a);border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.7}
 .tip>b:first-child{display:block;font-size:16px;margin-bottom:4px}
-.nd.tri{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr)!important}.nd.tri .fld{padding-left:8px;padding-right:4px;font-size:14px;width:100%}.nd.tri.hd{border-top:0;padding-bottom:2px;font-size:13px;color:var(--sub)}.nd.tri.all{border-top:0;padding-bottom:14px}
-@media(max-width:1100px) and (min-width:801px),(max-width:480px){.nd.tri{grid-template-columns:repeat(2,minmax(0,1fr))!important}.nd.tri>:first-child{grid-column:1/-1;display:flex;gap:10px;align-items:baseline}.nd.tri.hd>:first-child{display:none}}
+.nd.tri{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr)!important}.nd.tri .fld{padding-left:8px;padding-right:4px;font-size:14px;width:100%}.nd.gem{grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr))!important}.nd.gem .fld{padding-left:8px;padding-right:2px;font-size:14px;width:100%}.nd.gem>:last-child{margin-left:6px;width:calc(100% - 6px)}.nd.gem .w3,.nd.gem.all>:nth-child(2){grid-column:span 3}.nd.gem.hd{border-top:0;padding-bottom:2px;font-size:13px;color:var(--sub)}.nd.gem.all{border-top:0;padding-bottom:14px}
+.nd.tri.hd{border-top:0;padding-bottom:2px;font-size:13px;color:var(--sub)}.nd.tri.all{border-top:0;padding-bottom:14px}
+@media(max-width:1100px) and (min-width:801px),(max-width:480px){.nd.tri{grid-template-columns:repeat(2,minmax(0,1fr))!important}.nd.tri>:first-child{grid-column:1/-1;display:flex;gap:10px;align-items:baseline}.nd.tri.hd>:first-child{display:none}.nd.gem{grid-template-columns:repeat(4,minmax(0,1fr))!important}.nd.gem>:first-child{grid-column:1/-1;display:flex;gap:10px;align-items:baseline}.nd.gem.hd>:first-child{display:none}}
 .pre{font-size:13px;opacity:.85;margin:4px 0 0;padding-left:1.1em}.pre li{margin:2px 0}
 @media(max-width:800px){.mgrid{grid-template-columns:1fr;grid-template-areas:'in' 'out' 'st';grid-template-rows:auto}.res2{position:static}}
 </style>
@@ -824,7 +825,7 @@ const FCR=[[67,67,13,3.3,7],[72,72,14,3.6,9],[79,79,15,3.9,11],[82,82,16,4.1,12]
 const fcRes=i=>FCR[Math.floor((i-1)/5)];
 const BT=(sub,full,res)=>({sub,full,res});
 const tierRows=T=>{const r=[null];T.forEach(t=>{for(let k=0;k<4;k++)r.push([...(Array.isArray(t.sub)?t.sub:[t.sub,0]),...t.res]);r.push([...(Array.isArray(t.full)?t.full:[t.full,0]),...t.res])});return r};
-const CAMP=tierRows([BT(59,59,[23,23,4.7,1.1]),BT(71,71,[25,25,5,1.2]),BT(107,107,[27,27,5.5,1.3]),BT(126,126,[28,28,5.7,1.4]),BT(150,150,[29,29,5.9,1.4]),BT([90,4],[45,9],[33,33,6.7,1.6]),BT([108,6],[54,13],[38,38,7.6,1.9]),BT([108,9],[54,19],[46,46,9.3,2.3]),BT([126,13],[63,27],[50,50,10,2.5]),BT([157,31],[78,63],[59,59,11,2.9])]);
+const CAMP=tierRows([BT(59,59,[23,23,4.7,1.1]),BT(71,71,[25,25,5,1.2]),BT(107,107,[27,27,5.5,1.3]),BT(126,126,[28,28,5.7,1.4]),BT(150,150,[29,29,5.9,1.4]),BT([90,4],[45,9],[33,33,6.7,1.6]),BT([108,6],[54,13],[38,38,7.6,1.9]),BT([108,9],[54,18],[46,46,9.3,2.3]),BT([126,13],[63,27],[50,50,10,2.5]),BT([157,31],[78,63],[59,59,11,2.9])]);
 const EMB=tierRows([BT(33,33,[13,13,2.7,.67]),BT(39,39,[14,14,2.9,.72]),BT(59,59,[15,15,3.1,.79]),BT(70,70,[16,16,3.2,.82]),BT(83,83,[16,16,3.3,.84]),BT([50,2],[25,5],[19,19,3.8,.96]),BT([60,3],[30,7],[21,21,4.3,1]),BT([60,5],[30,10],[26,26,5.3,1.3]),BT([70,7],[35,15],[29,29,5.8,1.4]),BT([87,17],[43,35],[33,33,6.7,1.6])]);
 const ROT={2:"槍兵の兵舎",3:"盾兵の兵舎",4:"弓兵の兵舎",5:"槍兵の兵舎",6:"盾兵の兵舎",7:"弓兵の兵舎",8:"槍兵の兵舎",9:"盾兵の兵舎",10:"弓兵の兵舎"};
 function reqFor(t){const k=Math.ceil(t/5);const r={"大使館":0,"盾兵の兵舎":0,"槍兵の兵舎":0,"弓兵の兵舎":0};if(k>=2){r["大使館"]=5*(k-1);for(let j=2;j<=k;j++)r[ROT[j]]=Math.max(r[ROT[j]],5*(j-1))}return r}
@@ -832,7 +833,7 @@ function prereq(from,to){const a=reqFor(from),b=reqFor(to),out=[];
   for(const n of Object.keys(b)){if(b[n]<=a[n])continue;const T=n==="大使館"?EMB:CAMP;const o={n,from:a[n],to:b[n],fc:0,rfc:0,meat:0,wood:0,coal:0,iron:0};
     for(let i=a[n]+1;i<=b[n];i++){const r=T[i];o.fc+=r[0];o.rfc+=r[1];o.meat+=r[2]*1e6;o.wood+=r[3]*1e6;o.coal+=r[4]*1e6;o.iron+=r[5]*1e6}out.push(o)}return out}
 
-const T11=[["出撃部隊容量",[[5,16],[8,25],[13,41],[21,68],[33,102]]],
+const T11=[["出撃部隊容量",[[5,16],[8,25],[13,41],[21,68],[33,108]]],
  ["HP",[[10,40],[14,56],[18,74],[25,102],[34,136],[46,184],[62,248],[83,334]]],
  ["殺傷力",[[10,40],[14,56],[18,74],[25,102],[34,136],[46,184],[62,248],[83,334]]],
  ["攻撃力",[[15,54],[18,66],[22,81],[27,97],[33,118],[40,145],[49,178],[60,216],[75,270],[90,324],[100,388],[130,480]]],
@@ -851,12 +852,19 @@ const GR=[["グッド",[[1500,15,0,0],[3800,40,0,0]]],["レア",[[7000,70,0,0],[
 const grn=n=>EN&&n==="神話"?"Legendary":_t(n); // 英語版の領主装備は、金=Mythic・赤=Legendary（ほかの「神話」の訳とちがう）
 const GRL=[_t("まだ作ってない")],GC=[null];GR.forEach(([n,L])=>L.forEach((c,k)=>{GRL.push(grn(n)+(k?(EN?" ★":"★")+k:""));GC.push(c)}));
 const GP=[["コート","🛡 盾兵"],["ズボン","🛡 盾兵"],["指輪","🏹 弓兵"],["杖","🏹 弓兵"],["帽子","🔱 槍兵"],["時計","🔱 槍兵"]],GK=["alloy","polish","plan","amber"];
-const MT={fc:{name:"溶鉱炉",keys:["fc","rfc","meat","wood","coal","iron"]},t11:{name:"T11（烈日兵士）",keys:["shard","steel"]},t12:{name:"T12（煌耀兵士）",keys:["steel","rfc","shard"]},t12s:{name:"T12スキル",keys:["rfc","shard","steel","meat","wood","coal","iron"]},gear:{name:"領主装備",keys:GK}};
-const MN={fc:"火晶",rfc:"精錬火晶",shard:"火晶微粒子",steel:"鋼材",meat:"肉",wood:"木材",coal:"石炭",iron:"鉄鉱石",alloy:"合金",polish:"研磨剤",plan:"設計図面",amber:"月光琥珀"};
+/* 領主宝石（1個ぶん）Lv.1〜18 = [宝石ハンドブック,宝石図面,宝石秘典]。レベルの間の小さい段階もふくめた合計。1部位に3個、ぜんぶで18個 */
+const GEM=[[5,5,0],[40,15,0],[60,40,0],[80,100,0],[100,200,0],[120,300,0],[140,400,0],[200,400,0],[300,400,0],[420,420,0],[560,420,0],[580,450,15],[580,450,30],[600,500,45],[600,500,70],[650,550,100],[765,630,135],[1300,1130,180]],QK=["gbook","gplan","gsec"];
+/* T11スキル = 兵舎の火晶レベルで解放（費用は CAMP）。[兵種, 1つめのスキル, 2つめのスキル]。段階は FCL の番号（FC3・5・8・10） */
+const TSK=[["🛡 盾兵","烈晶の盾","光鍛ボディ"],["🔱 槍兵","炎晶の戦矛","熾烈な領域"],["🏹 弓兵","燃晶の火薬","フレイムバースト"]],TSL=[15,25,40,50];
+const MT={fc:{name:"溶鉱炉",keys:["fc","rfc","meat","wood","coal","iron"]},t11:{name:"T11（烈日兵士）",keys:["shard","steel"]},t11s:{name:"T11スキル",keys:["fc","rfc","meat","wood","coal","iron"]},t12:{name:"T12（煌耀兵士）",keys:["steel","rfc","shard"]},t12s:{name:"T12スキル",keys:["rfc","shard","steel","meat","wood","coal","iron"]},gear:{name:"領主装備・宝石",keys:[...GK,...QK]}};
+const MN={fc:"火晶",rfc:"精錬火晶",shard:"火晶微粒子",steel:"鋼材",meat:"肉",wood:"木材",coal:"石炭",iron:"鉄鉱石",alloy:"合金",polish:"研磨剤",plan:"設計図面",amber:"月光琥珀",gbook:"宝石ハンドブック",gplan:"宝石図面",gsec:"宝石秘典"};
 const ms=ls.get("wos-mat")||{tab:"fc",fc:{from:5,to:15,pre:1},t11:{lv:[0,0,0,0,0,0,0]},t12:{lv:[0,0,0,0,0]},stock:{},inc:{},dl:""};
-ms.t12s=ms.t12s||{lv:[0,0,0,0],from:0,to:3};ms.gear=ms.gear||{from:[0,0,0,0,0,0],to:Array(6).fill(10)}; // 10=エピック★3。前から使っている人の保存データにはないので足す
+ms.t12s=ms.t12s||{lv:[0,0,0,0],from:0,to:3};ms.t11s=ms.t11s||{c:0,from:0,to:15};ms.gem=ms.gem||{on:1,from:Array(18).fill(0),to:Array(6).fill(5)};ms.gear=ms.gear||{on:1,from:[0,0,0,0,0,0],to:Array(6).fill(10)}; // 10=エピック★3。前から使っている人の保存データにはないので足す
 const t12rLv=i=>Math.max(ms.t12s.lv[i],5*ms.t12s.from); // スキルLv.nまで済んでいるなら、強化研究は4種とも5n以上
 const gearSum=i=>{const s=[0,0,0,0];for(let k=ms.gear.from[i]+1;k<=ms.gear.to[i];k++)GC[k].forEach((v,j)=>s[j]+=v);return s};
+const gemSum=i=>{const s=[0,0,0];for(let j=3*i;j<3*i+3;j++)for(let k=ms.gem.from[j];k<ms.gem.to[i];k++)GEM[k].forEach((v,q)=>s[q]+=v);return s}; // 1部位（3個）の合計
+const gearOn=()=>ms.gear.on!==0,gemOn=()=>ms.gem.on!==0;
+const mKeys=t=>t==="gear"?[...(gearOn()?GK:[]),...(gemOn()?QK:[])]:MT[t].keys;
 const gearSame=a=>a.every(x=>x===a[0]);
 const big=n=>EN?(n>=1e9?`${(n/1e9).toFixed(2)}B`:n>=1e6?`${(n/1e6).toFixed(n>=1e8?0:1)}M`:n>=1e4?`${(n/1e3).toFixed(n>=1e5?0:1)}K`:Math.round(n).toLocaleString("en-US")):n>=1e8?`${(n/1e8).toFixed(n>=1e9?1:2)}億`:n>=1e4?`${(n/1e4).toFixed(n>=1e6?0:1)}万`:Math.round(n).toLocaleString("ja-JP");
 function need(){const t=ms.tab,o={};
@@ -865,10 +873,14 @@ function need(){const t=ms.tab,o={};
   if(t==="t12"){T12.forEach(([n,L],i)=>{for(let k=ms.t12.lv[i];k<L.length;k++){o.steel=(o.steel||0)+L[k][0]*1000;o.rfc=(o.rfc||0)+L[k][1];o.shard=(o.shard||0)+L[k][2]}})}
   if(t==="t12s"){let hr=0;const add=c=>{["steel","rfc","shard","meat","coal","iron"].forEach((k,j)=>o[k]=(o[k]||0)+c[j]*(k==="rfc"||k==="shard"?1:1000));o.wood=o.meat;hr+=c[6]};
     if(ms.t12s.to>ms.t12s.from){for(let i=0;i<4;i++)for(let k=t12rLv(i);k<5*ms.t12s.to;k++)add(SKR[k]);for(let k=ms.t12s.from;k<ms.t12s.to;k++)add(SKL)}o._days=Math.ceil(hr/24)}
-  if(t==="gear")GP.forEach((_,i)=>gearSum(i).forEach((v,j)=>o[GK[j]]=(o[GK[j]]||0)+v));
-  MT[t].keys.forEach(k=>o[k]=o[k]||0);return o}
+  if(t==="t11s")for(let i=ms.t11s.from+1;i<=ms.t11s.to;i++)CAMP[i].forEach((v,j)=>{const k=MT.t11s.keys[j];o[k]=(o[k]||0)+v*(j>1?1e6:1)});
+  if(t==="gear")GP.forEach((_,i)=>{gearSum(i).forEach((v,j)=>o[GK[j]]=(o[GK[j]]||0)+v);gemSum(i).forEach((v,j)=>o[QK[j]]=(o[QK[j]]||0)+v)});
+  mKeys(t).forEach(k=>o[k]=o[k]||0);return o}
 const amt=n=>ms.tab==="gear"?Math.round(n).toLocaleString(EN?"en-US":"ja-JP"):big(n); // 領主装備は、早見表と同じで省略しない数字
+const tslName=i=>`${_t(TSK[ms.t11s.c][i<2?1:2])} Lv.${i%2+1}`; // 解放されるスキルの名前
 const matGoal=()=>{const t=ms.tab;if(t==="fc")return`${FCL[ms.fc.from]} → ${FCL[ms.fc.to]}`;if(t==="t12s")return`${_t("T12スキル")} Lv.${ms.t12s.from} → Lv.${ms.t12s.to}`;
+  if(t==="t11s")return tslName(TSL.indexOf(ms.t11s.to))+(EN?": ":"：")+`${FCL[ms.t11s.from]} → ${FCL[ms.t11s.to]}`;
+  if(t==="gear"&&gemOn()){if(gearOn())return _t("領主装備と領主宝石の強化");const {from,to}=ms.gem;return gearSame(to)?(gearSame(from)?`${_t("領主宝石 18個")}${EN?": ":"："}Lv.${from[0]} → Lv.${to[0]}`:_t("領主宝石 18個を Lv.{0} まで",to[0])):_t("領主宝石の強化（部位ごとの目標）")}
   if(t==="gear"){const {from,to}=ms.gear;return gearSame(to)?(gearSame(from)?`${_t("領主装備 6部位")}${EN?": ":"："}${GRL[from[0]]} → ${GRL[to[0]]}`:_t("領主装備 6部位を {0} まで",GRL[to[0]])):_t("領主装備の強化（部位ごとの目標）")}
   return _t(t==="t11"?"烈日兵士の解放まで":"煌耀兵士の解放まで")};
 const sel=(id,v,opts)=>`<select class="fld" id="${id}">${opts.map((x,i)=>`<option value="${i}"${i===v?" selected":""}>${x}</option>`).join("")}</select>`;
@@ -878,37 +890,47 @@ function renderMat(){const t=ms.tab;
   <div class="tip">${_t("<b>💡 大溶鉱炉だけでは上がらないﾖ</b>大溶鉱炉を次の火晶レベルに上げるには、先に<b>大使館</b>と<b>兵舎（槍兵→盾兵→弓兵の順にまわる）</b>を1つ前のレベルまで上げておく必要があるﾈ。<br>例：FC4-1〜FC5にするには「大使館FC4」と「槍兵の兵舎FC4」が必要。<br>チェックを入れると、この2つの費用も合計に入るﾖ（今の大溶鉱炉に必要な分は、もう上がっている前提で計算）。")}</div>`;
   if(t==="t11")$("mInput").innerHTML=`<h3>${_t("戦争学園の研究（1兵種ぶん）")}</h3><p class="note" style="margin:0 0 6px">${_t("今の研究レベルを入れてね。盾・槍・弓どれも同じ費用ﾖ。")}</p><div class="nodes">${T11.map(([n,L],i)=>`<div class="nd"><div><b>${_t(n)}</b><span>${_t("最大Lv.{0}",L.length)}</span></div>${sel("t11_"+i,ms.t11.lv[i],Array.from({length:L.length+1},(_,k)=>L.length===1?(_t(k?"済み":"まだ")):`Lv.${k}`))}</div>`).join("")}</div><p class="note">${_t("烈日兵士の解放には、戦争学園の火晶Lv.5も必要ﾖ。")}</p>`;
   if(t==="t12")$("mInput").innerHTML=`<h3>${_t("煌耀装備パーツ（1兵種ぶん）")}</h3><p class="note" style="margin:0 0 6px">${_t("今のパーツのレベルを入れてね。5パーツ全部Lv.5で煌耀兵士が解放ﾖ。")}</p><div class="nodes">${T12.map(([n,L],i)=>`<div class="nd"><div><b>${_t(n)}</b><span>${_t("最大Lv.{0}",5)}</span></div>${sel("t12_"+i,ms.t12.lv[i],["Lv.0","Lv.1","Lv.2","Lv.3","Lv.4","Lv.5"])}</div>`).join("")}</div><p class="note">${_t("パーツごとに戦争学園の火晶Lv.5〜10が前提になるﾖ。")}</p>`;
+  if(t==="t11s"){const s=ms.t11s;$("mInput").innerHTML=`<h3>${_t("T11の兵種スキル（兵舎1つぶん）")}</h3><p class="note" style="margin:0 0 10px">${_t("T11までの兵種スキルは、研究ではなく兵舎の火晶レベルで解放されるﾖ。費用は3兵種とも同じﾅﾘ。")}</p><div class="frow"><div><label for="t11sC">${_t("兵種")}</label>${sel("t11sC",s.c,TSK.map(x=>_t(x[0])))}</div><div><label for="t11sFrom">${_t("今の兵舎の火晶レベル")}</label>${sel("t11sFrom",s.from,FCL)}</div></div>
+  <div class="frow" style="grid-template-columns:1fr"><div><label for="t11sTo">${_t("目標のスキル")}</label><select class="fld" id="t11sTo">${TSL.map((v,i)=>`<option value="${v}"${v===s.to?" selected":""}>${tslName(i)}${EN?" (":"（"}${FCL[v]}${EN?")":"）"}</option>`).join("")}</select></div></div>
+  <div class="tip">${_t("<b>💡 兵舎だけでは上がらないﾖ</b>兵舎の火晶レベルは、大溶鉱炉の火晶レベルまでしか上げられないﾅﾘ。大溶鉱炉の費用は入ってないから、「溶鉱炉」で計算してﾈ。")}</div>`}
   if(t==="t12s"){const s=ms.t12s;$("mInput").innerHTML=`<h3>${_t("T12専用スキル（1兵種ぶん）")}</h3><p class="note" style="margin:0 0 10px">${_t("盾「不滅の壁」・槍「烈輝の戦陣」・弓「豪焔の発火」、どれも同じ費用ﾖ。")}</p><div class="frow"><div><label for="t12sFrom">${_t("今のスキルLv")}</label>${sel("t12sFrom",s.from,["Lv.0","Lv.1","Lv.2","Lv.3"])}</div><div><label for="t12sTo">${_t("目標のスキルLv")}</label><select class="fld" id="t12sTo">${[1,2,3].map(k=>`<option value="${k}"${k===s.to?" selected":""}>Lv.${k}</option>`).join("")}</select></div></div>
   <h3 style="font-size:16px;margin:14px 0 4px">${_t("今の強化研究のレベル")}</h3><div class="nodes">${SKN.map((n,i)=>`<div class="nd"><div><b>${_t(n)}</b><span>${_t("目標まで Lv.{0} が必要",5*s.to)}</span></div><select class="fld" id="t12r_${i}" aria-label="${_t(n)}">${Array.from({length:21-5*s.from},(_,k)=>k+5*s.from).map(k=>`<option value="${k}"${k===t12rLv(i)?" selected":""}>Lv.${k}</option>`).join("")}</select></div>`).join("")}</div>
   <div class="tip" style="margin-top:12px">${_t("<b>💡 スキルを上げる条件</b>スキルLv.1は強化研究4種が全部Lv.5、Lv.2は全部Lv.10、Lv.3は全部Lv.15になると研究できるﾖ。その研究の分も合計に入ってるﾅﾘ。<br>煌耀兵士の解放に使う分は入ってないから、「T12（煌耀兵士）」で計算してﾈ。")}</div>`}
   if(t==="gear"){const g=ms.gear,op=v=>(v<0?`<option value="" selected>${_t("部位ごと")}</option>`:"")+`<option value="0"${v===0?" selected":""}>${GRL[0]}</option>`+(()=>{let k=0;return GR.map(([n,L])=>`<optgroup label="${grn(n)}">${L.map(()=>{k++;return `<option value="${k}"${k===v?" selected":""}>${GRL[k]}</option>`}).join("")}</optgroup>`).join("")})(),
     gs=(id,v,lab)=>`<select class="fld" id="${id}" aria-label="${lab}">${op(v)}</select>`,row=(cls,id,b,sub,f,to)=>`<div class="nd tri${cls}"><div><b>${b}</b><span>${sub}</span></div>${gs("gf_"+id,f,`${b} ${_t("今")}`)}${gs("gt_"+id,to,`${b} ${_t("目標")}`)}</div>`;
-    $("mInput").innerHTML=`<h3>${_t("領主装備 6部位")}</h3><p class="note" style="margin:0 0 6px">${_t("今の段階と目標の段階をえらんでね。「まとめて」で6部位いっしょに変えられるﾖ。")}</p><div class="nodes"><div class="nd tri hd"><div></div><div>${_t("今")}</div><div>${_t("目標")}</div></div>${row(" all","all",_t("まとめて"),_t("6部位ぜんぶ"),gearSame(g.from)?g.from[0]:-1,gearSame(g.to)?g.to[0]:-1)}${GP.map(([n,s],i)=>row("",i,_t(n),_t(s),g.from[i],g.to[i])).join("")}</div>
-  <p class="note">${_t("領主装備は大溶鉱炉Lv.22で解放。神話の★と★の間にある小さい段階は、いちばん近い下の★をえらんでﾈ。")}</p>`}
-  $("mStock").innerHTML=MT[t].keys.map(k=>`<div><label>${icn(MN[k],18)}${_t("{0} 手持ち",_t(MN[k]))}</label><input class="fld" type="number" min="0" inputmode="numeric" data-st="${k}" value="${ms.stock[k]||""}" placeholder="0"></div><div><label>${_t("{0} 1日に増える量",_t(MN[k]))}</label><input class="fld" type="number" min="0" inputmode="numeric" data-inc="${k}" value="${ms.inc[k]||""}" placeholder="0"></div>`).join("");
-  $("mDl").value=ms.dl||"";$("mFoot").textContent=_t(t==="gear"||t==="t12s"?"※数値は国内・海外の攻略データ（アルテマ・outof.gamesなど）をもとにした目安。アプデで変わることがあるから、ゲーム内の表示も確認してね。":"※数値は海外の攻略データ（wosforge・wos-guideなど）をもとにした目安。アプデで変わることがあるから、ゲーム内の表示も確認してね。");
+    const q=ms.gem,qs=(id,v,lab,lo=0)=>`<select class="fld" id="${id}" aria-label="${lab}">${v<0?`<option value="" selected>${_t("別々")}</option>`:""}${Array.from({length:19-lo},(_,k)=>k+lo).map(k=>`<option value="${k}"${k===v?" selected":""}>${k}</option>`).join("")}</select>`,
+    qrow=(cls,id,b,sub,f,to)=>`<div class="nd gem${cls}"><div><b>${b}</b><span>${sub}</span></div>${f.map((v,j)=>qs(f.length>1?`qf_${3*id+j}`:"qf_all",v,`${b} ${_t("今")}${f.length>1?" "+(j+1):""}`)).join("")}${qs("qt_"+id,to,`${b} ${_t("目標")}`)}</div>`;
+    const gearH=`<h3>${_t("領主装備 6部位")}</h3><p class="note" style="margin:0 0 6px">${_t("今の段階と目標の段階をえらんでね。「まとめて」で6部位いっしょに変えられるﾖ。")}</p><div class="nodes"><div class="nd tri hd"><div></div><div>${_t("今")}</div><div>${_t("目標")}</div></div>${row(" all","all",_t("まとめて"),_t("6部位ぜんぶ"),gearSame(g.from)?g.from[0]:-1,gearSame(g.to)?g.to[0]:-1)}${GP.map(([n,s],i)=>row("",i,_t(n),_t(s),g.from[i],g.to[i])).join("")}</div>
+  <p class="note">${_t("領主装備は大溶鉱炉Lv.22で解放。神話の★と★の間にある小さい段階は、いちばん近い下の★をえらんでﾈ。")}</p>`,
+    gemH=`<h3 style="margin-top:${gearOn()?22:0}px">${_t("領主宝石 18個")}</h3><p class="note" style="margin:0 0 6px">${_t("宝石は1部位に3個。今のレベルを1個ずつと、その部位の目標のレベルをえらんでね。0は「まだ作ってない」ﾖ。")}</p><div class="nodes"><div class="nd gem hd"><div></div><div class="w3">${_t("今のLv（3個）")}</div><div>${_t("目標")}</div></div>${qrow(" all","all",_t("まとめて"),_t("18個ぜんぶ"),[gearSame(q.from)?q.from[0]:-1],gearSame(q.to)?q.to[0]:-1)}${GP.map(([n,s],i)=>qrow("",i,_t(n),_t(s),q.from.slice(3*i,3*i+3),q.to[i])).join("")}</div>
+  <p class="note">${_t("領主宝石は大溶鉱炉Lv.25で解放。レベルの間にある小さい段階（4-1など）は、下のレベルをえらんでﾈ。")}</p>`;
+    $("mInput").innerHTML=`<div style="display:flex;gap:6px 18px;flex-wrap:wrap;margin-bottom:12px"><label class="chk"><input type="checkbox" id="gOn"${gearOn()?" checked":""}>${_t("領主装備を計算")}</label><label class="chk"><input type="checkbox" id="qOn"${gemOn()?" checked":""}>${_t("領主宝石を計算")}</label></div>${gearOn()?gearH:""}${gemOn()?gemH:""}`}
+  $("mStock").innerHTML=mKeys(t).map(k=>`<div><label>${icn(MN[k],18)}${_t("{0} 手持ち",_t(MN[k]))}</label><input class="fld" type="number" min="0" inputmode="numeric" data-st="${k}" value="${ms.stock[k]||""}" placeholder="0"></div><div><label>${_t("{0} 1日に増える量",_t(MN[k]))}</label><input class="fld" type="number" min="0" inputmode="numeric" data-inc="${k}" value="${ms.inc[k]||""}" placeholder="0"></div>`).join("");
+  $("mDl").value=ms.dl||"";$("mFoot").textContent=_t(t==="gear"||t==="t12s"||t==="t11s"?"※数値は国内・海外の攻略データ（アルテマ・outof.gamesなど）をもとにした目安。アプデで変わることがあるから、ゲーム内の表示も確認してね。":"※数値は海外の攻略データ（wosforge・wos-guideなど）をもとにした目安。アプデで変わることがあるから、ゲーム内の表示も確認してね。");
   renderMatOut()}
 function matLines(){const o=need(),t=ms.tab;const today=new Date();today.setHours(0,0,0,0);
   let dd=null;if(ms.dl){const [y,m,d]=ms.dl.split("-").map(Number);dd=Math.round((new Date(y,m-1,d)-today)/864e5)}
-  return MT[t].keys.map(k=>{const n=o[k],have=+ms.stock[k]||0,rest=Math.max(0,n-have),inc=+ms.inc[k]||0;
+  return mKeys(t).map(k=>{const n=o[k],have=+ms.stock[k]||0,rest=Math.max(0,n-have),inc=+ms.inc[k]||0;
     return{k,name:_t(MN[k]),n,rest,per:dd>0?rest/dd:null,days:inc>0?Math.ceil(rest/inc):null}}).concat([{dd,o}])}
 function renderMatOut(){const L=matLines(),{dd,o}=L.pop(),t=ms.tab;
   const tgt=matGoal();
-  if((t==="fc"&&ms.fc.to<=ms.fc.from)||(t==="t12s"&&ms.t12s.from<3&&ms.t12s.to<=ms.t12s.from)||(t==="gear"&&ms.gear.to.some((v,i)=>v<ms.gear.from[i])&&ms.gear.to.every((v,i)=>v<=ms.gear.from[i]))){$("mOut").innerHTML=`<div class="lbl">${_t("目標")}</div><h3 style="font-size:24px;margin:4px 0">${_t("目標を今より上にしてね")}</h3>`;return}
+  if((t==="fc"&&ms.fc.to<=ms.fc.from)||(t==="t12s"&&ms.t12s.from<3&&ms.t12s.to<=ms.t12s.from)||(t==="gear"&&(d=>d.some(v=>v<0)&&d.every(v=>v<=0))([...(gearOn()?ms.gear.to.map((v,i)=>v-ms.gear.from[i]):[]),...(gemOn()?ms.gem.from.map((v,j)=>ms.gem.to[Math.floor(j/3)]-v):[])]))){$("mOut").innerHTML=`<div class="lbl">${_t("目標")}</div><h3 style="font-size:24px;margin:4px 0">${_t("目標を今より上にしてね")}</h3>`;return}
   const done=L.every(x=>x.n===0);
   const slow=L.filter(x=>x.days!=null).reduce((a,x)=>x.days>(a?.days||-1)?x:a,null);
   $("mOut").innerHTML=`<div class="lbl">${_t("目標")}</div><h3 style="font-size:clamp(22px,3vw,28px);margin:4px 0 6px">${esc(tgt)}</h3>${done?`<p>${_t("もう達成してるﾖ🎉")}</p>`:""}
    <div class="mats">${L.map(x=>`<div class="mt"><span class="nm">${icn(x.name,30)}${x.name}</span><span class="v"${x.n===0?' style="opacity:.45;font-size:20px"':""}>${x.n===0?_t("不要"):x.rest===0?_t("足りてる✓"):amt(x.rest)}</span>${x.n?`<span class="sub">${_t("必要 {0}",amt(x.n))}${+ms.stock[x.k]?_t(" − 手持ち {0}",amt(+ms.stock[x.k])):""}${x.days!=null&&x.rest>0?_t("／今のペースで あと{0}日",x.days):""}</span>`:""}</div>`).join("")}</div>
    ${t==="fc"&&o._pre&&o._pre.length?`<div class="day"><div class="lbl">${_t("ここにふくまれる「ほかの建物」の分")}</div><ul class="pre">${o._pre.map(p=>`<li>${_t("{0} {1}→{2}：火晶{3}",_t(p.n),FCL[p.from],FCL[p.to],big(p.fc))}${p.rfc?_t("・精錬火晶{0}",big(p.rfc)):""}</li>`).join("")}</ul></div>`:t==="fc"&&ms.fc.pre===0?`<p style="font-size:13px;opacity:.75;margin:0 0 6px">${_t("※大溶鉱炉だけの費用。大使館・兵舎の分は入ってないﾖ")}</p>`:""}
-   ${t==="gear"&&!done?`<div class="day"><div class="lbl">${_t("部位ごとの内訳（手持ちは引いてないﾖ）")}</div><ul class="pre">${(gearSame(ms.gear.from)&&gearSame(ms.gear.to)?[["どの部位も"]]:GP).map(([n],i)=>{const s=gearSum(i);return s.some(v=>v)?`<li>${_t(n)}${EN?": ":"："}${s.map((v,j)=>v?`${_t(MN[GK[j]])} ${amt(v)}`:"").filter(Boolean).join(EN?", ":"・")}</li>`:""}).join("")}</ul></div>`:""}
+   ${t==="gear"&&!done?`<div class="day"><div class="lbl">${_t("部位ごとの内訳（手持ちは引いてないﾖ）")}</div>${[[gearOn(),"領主装備",gearSum,GK,[ms.gear.from,ms.gear.to]],[gemOn(),"領主宝石",gemSum,QK,[ms.gem.from,ms.gem.to]]].filter(x=>x[0]).map(([,ttl,sum,K,ft])=>{const li=(ft.every(gearSame)?[["どの部位も"]]:GP).map(([n],i)=>{const s=sum(i);return s.some(v=>v)?`<li>${_t(n)}${EN?": ":"："}${s.map((v,j)=>v?`${_t(MN[K[j]])} ${amt(v)}`:"").filter(Boolean).join(EN?", ":"・")}</li>`:""}).join("");return li?`<div style="font-size:13px;margin-top:6px">${_t(ttl)}</div><ul class="pre">${li}</ul>`:""}).join("")}</div>`:""}
    ${t==="t12s"&&o._days?`<p style="font-size:14px;opacity:.8;margin:6px 0 0">${_t("研究時間（加速・研究速度バフなし）：合計 約{0}日",o._days)}</p>`:""}
    ${t==="fc"&&o._days?`<p style="font-size:14px;opacity:.8;margin:6px 0 0">${_t("大溶鉱炉の建造時間（加速なし）：合計 約{0}日",o._days)}</p>`:""}
    ${dd!=null?(dd>0?`<div class="day"><div class="lbl">${_t("{0}まで あと{1}日。1日に集める量",ms.dl.replaceAll("-","/"),dd)}</div>${L.filter(x=>x.rest>0).map(x=>`<div>${x.name} <b>${amt(Math.ceil(x.per))}</b></div>`).join("")||`<div>${_t("もう足りてるﾖ")}</div>`}</div>`:`<div class="day">${_t("「いつまでに」は今日より先の日にしてね")}</div>`):""}
    ${slow&&slow.rest>0?`<div class="day"><div class="lbl">${_t("今のペースだと")}</div>${_t("いちばん時間がかかるのは<b> {0}</b>（あと{1}日）",slow.name,slow.days)}</div>`:""}`}
 $("mTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ms.tab=b.dataset.mt;ls.set("wos-mat",ms);$("chatMat").hidden=true;renderMat()});
 $("mInput").addEventListener("change",e=>{const t=e.target,v=+t.value;if(t.id==="fcPre"){ms.fc.pre=t.checked?1:0;ls.set("wos-mat",ms);$("chatMat").hidden=true;renderMatOut();return}
-  if(/^(t12s|t12r_|g[ft]_)/.test(t.id)){if(t.value==="")return;if(t.id==="t12sFrom")ms.t12s.from=v;else if(t.id==="t12sTo")ms.t12s.to=v;else if(t.id.startsWith("t12r_"))ms.t12s.lv[+t.id.slice(5)]=v;
-    else{const a=t.id[1]==="f"?ms.gear.from:ms.gear.to,i=t.id.slice(3);if(i==="all")a.fill(v);else a[+i]=v}
+  if(/^(t11s|t12s|t12r_|[gq][ft]_|[gq]On)/.test(t.id)){if(t.value==="")return;
+    if(t.id==="gOn"||t.id==="qOn"){const [a,b]=t.id==="gOn"?[ms.gear,ms.gem]:[ms.gem,ms.gear];a.on=t.checked?1:0;if(!a.on)b.on=1} // 両方オフにはしない
+    else if(t.id==="t11sC")ms.t11s.c=v;else if(t.id==="t11sFrom")ms.t11s.from=v;else if(t.id==="t11sTo")ms.t11s.to=v;else if(t.id==="t12sFrom")ms.t12s.from=v;else if(t.id==="t12sTo")ms.t12s.to=v;else if(t.id.startsWith("t12r_"))ms.t12s.lv[+t.id.slice(5)]=v;
+    else{const g=t.id[0]==="g"?ms.gear:ms.gem,a=t.id[1]==="f"?g.from:g.to,i=t.id.slice(3);if(i==="all")a.fill(v);else a[+i]=v}
     ls.set("wos-mat",ms);$("chatMat").hidden=true;renderMat();$(t.id)?.focus({preventScroll:true});return}
   if(t.id==="fcFrom")ms.fc.from=v;if(t.id==="fcTo")ms.fc.to=v;
   if(t.id.startsWith("t11_"))ms.t11.lv[+t.id.slice(4)]=v;if(t.id.startsWith("t12_"))ms.t12.lv[+t.id.slice(4)]=v;ls.set("wos-mat",ms);$("chatMat").hidden=true;renderMatOut()});
