@@ -264,8 +264,8 @@ function listSaves(){const b=$("brSaves");b.textContent="";
 
 /* 道具ボタン。絵はマップと同じ描き方で、小さなキャンバスに描く */
 const SVG={hand:'<path d="M6 3.5l12.5 9.2-6 .9 3.4 6.2-2.5 1.3-3.3-6.3L6 19z"/>',del:'<path d="M9 19.5h10M5 14.5l8.5-9 5.5 5-8.3 9H9z"/>'};
-function icon(t,c){const keep=[cx,zoom,px,py,rot,flat,sel],k=3,s=TY[t].s;c.width=54*k;c.height=42*k;cx=c.getContext("2d");cx.scale(k,k);rot=0;flat=false;sel=null;px=py=0;zoom={1:15,2:11.5,3:7.8}[s];
- const o={t,x:0,y:0,n:"",c:1},m=view(s/2,s/2);px=27-m[0];py=26-m[1]+({flag:8,hq:7,city:3,rock:3}[t]||1);thing(o);[cx,zoom,px,py,rot,flat,sel]=keep}
+function icon(t,c){const keep=[cx,zoom,px,py,rot,flat,sel],k=3,s=TY[t].s;c.width=54*k;c.height=42*k;cx=c.getContext("2d");cx.scale(k,k);rot=0;flat=false;sel=null;px=py=0;zoom={1:15,2:11.5,3:7.2}[s];
+ const o={t,x:0,y:0,n:"",c:1},m=view(s/2,s/2);px=27-m[0];py=26-m[1]+({flag:8,hq:2,trap:-1,city:2,rock:3}[t]||1);thing(o);[cx,zoom,px,py,rot,flat,sel]=keep}
 [["hand",_t("えらぶ")],...KEYS.map(k=>[k,TY[k].n]),["del",_t("消しゴム")]].forEach(([t,n])=>{
  const b=document.createElement("button"),l=document.createElement("span");b.type="button";b.dataset.t=t;l.textContent=n;
  if(TY[t]){const c=document.createElement("canvas");c.setAttribute("aria-hidden","true");icon(t,c);b.append(c);b.title=n+" "+TY[t].s+"×"+TY[t].s}
