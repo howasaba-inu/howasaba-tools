@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-23","up","応援ページ（FANPO）へのリンクを追加。無料の応援もできるﾖ","Added a link to my support page (FANPO). Free support is available too","https://fanpo.jp/howasaba_inu"],
 ["2026-12-23","new","トップに「アップデート情報」を追加","Added this update list to the home page",""],
 ["2026-12-23","new","日本時間とUTCを変換できる「時刻変換」を追加","New tool: convert between Japan time and UTC","#time"],
 ["2026-12-23","new","英語版を追加。右上の🌐で切り替えられるﾖ","English version added. Switch languages with 🌐 at the top right",""],
