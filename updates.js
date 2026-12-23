@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-23","new","ゲームと同じ斜めの見た目で組める「熊罠の配置」を追加","New tool: plan your Bear Trap layout in the same tilted view as the game","#bear"],
 ["2026-12-23","new","画像アルバムと記事一覧に「T12スキル」を追加（早見表8枚）","Added T12 skills to the album and article list (8 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/nc17dea17234a"],
 ["2026-12-23","new","画像アルバムと記事一覧に「領主装備」を追加（早見表10枚）","Added Chief Gear to the album and article list (10 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/n523bc2b6d631"],
 ["2026-12-23","up","応援ページ（FANPO）へのリンクを追加。無料の応援もできるﾖ","Added a link to my support page (FANPO). Free support is available too","https://fanpo.jp/howasaba_inu"],
