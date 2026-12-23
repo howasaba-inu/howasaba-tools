@@ -195,6 +195,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
     <a class="guide" data-guide href="https://note.com/howasaba_inu/n/nd9fae497efd2" target="_blank" rel="noopener"><span class="gi">📖</span><span class="gt"><b>はじめての人へ：使い方ガイド</b><small>ダミーの数値つきで全部のツールを説明してるﾖ（note）</small></span><span class="ar">↗</span></a>
     <div class="inu" id="inu" title="いぬぅ"></div>
   </div>
+  <section class="upd" id="upd" aria-labelledby="updH" hidden><div class="upd-h"><h3 id="updH">アップデート情報</h3><span class="serif">What's New</span></div><ul id="updL"></ul><details id="updD"><summary>前のアップデートも見る</summary><ul id="updM"></ul></details></section>
   <div class="stl-box"><div class="stl-h"><h3>鯖タイムライン</h3><span class="serif">Server Timeline</span><label class="sp">今日は<input id="tDay" type="number" min="0" inputmode="numeric" placeholder="何日目">日目</label></div><ol class="stl" id="tLine"></ol><p class="note" style="padding:0 24px">← 横にスクロールできるﾖ。日数は目安。くわしくは<a href="#days">鯖日数</a>へ。</p></div>
   <div class="cards">
     <article class="tc"><span class="no serif">01</span><h3>パック計算</h3><p>パックの中身を円に換算して、何円お得かを出す。保存したパックとも比べられる。</p><a class="pill go" href="#pack">使ってみる <span class="ar">↗</span></a></article>
@@ -466,6 +467,13 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 
 
 <style>
+.upd{margin:8px 0 20px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px 24px}
+.upd-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}.upd-h h3{margin:0;font-size:20px}.upd-h .serif{color:var(--sub);font-size:14px}
+.upd ul{list-style:none;margin:0;padding:0}.upd li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6}
+.upd #updL li:first-child{border-top:0}.upd time{color:var(--sub);font-size:13px;white-space:nowrap;min-width:3.2em}.upd li a{color:inherit}
+.upd .k{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}.upd .k.new{background:var(--pill);color:var(--pillink);border-color:transparent}
+.upd summary{cursor:pointer;font-size:13px;color:var(--sub);padding:10px 0 2px;border-top:1px solid var(--line)}
+@media(max-width:600px){.upd{padding:18px 18px}.upd li{grid-template-columns:auto 1fr;gap:4px 10px}.upd li .k{justify-self:start}.upd li>span:last-child{grid-column:1/-1}}
 .stl-box{margin:8px 0 34px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px 0 18px}
 .stl-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:0 24px 12px}
 .stl-h h3{margin:0;font-size:20px}.stl-h .serif{color:var(--sub);font-size:14px}
@@ -1360,6 +1368,13 @@ return function(m,attrs){if(!G)build();if(!SH[m])m='idle';var k=SH[m],has=functi
 {const modes=["happy","love","wink","excited","think","dance"];let mi=0;const el=$("inu");el.innerHTML=PXDOG("happy");el.addEventListener("click",()=>{mi=(mi+1)%modes.length;el.innerHTML=PXDOG(modes[mi])})}
 allPack();route();
 }
+</script>
+<script src="updates.js"></script>
+<script>
+/* アップデート情報。中身は updates.js に書く */
+{const U=window.HOWA_UP||[],N=3,K={new:_t("追加"),fix:_t("修正"),up:_t("改善")},e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const row=([d,k,ja,en,l])=>{const [,m,n]=d.split("-").map(Number),t=e(EN?en:ja);return `<li><time datetime="${e(d)}">${EN?new Date(d+"T00:00Z").toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric"}):`${m}/${n}`}</time><span class="k ${e(k)}">${K[k]||""}</span><span>${l?`<a href="${e(l)}">${t}</a>`:t}</span></li>`};
+if(U.length){document.getElementById("updL").innerHTML=U.slice(0,N).map(row).join("");document.getElementById("updM").innerHTML=U.slice(N).map(row).join("");document.getElementById("updD").hidden=U.length<=N;document.getElementById("upd").hidden=false}}
 </script>
 <script>
 /* 時刻変換（日本時間⇄UTC）。日本は夏時間がないので差はいつも9時間 */
