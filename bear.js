@@ -23,6 +23,7 @@ let O=[],G=null,rot=0,flat=false;      // O=置いた物, G=マス(0,0)のゲー
 let zoom=14,px=0,py=0,W=0,H=0;         // zoom=マス幅の半分(px)
 let tool="city",sel=null,hover=null,drag=null,undo=[],redo=[],ready=false,raf=0;
 let saves=[];
+let seek=null;                         // 名前でさがしているとき、光らせる都市の集まり(Set)
 
 const mid=o=>[o.x+TY[o.t].s/2,o.y+TY[o.t].s/2];
 const traps=()=>O.filter(o=>o.t==="trap");
@@ -38,7 +39,7 @@ const outside=(o,S)=>{const s=TY[o.t].s;for(let i=0;i<s;i++)for(let j=0;j<s;j++)
 /* ---------- 書き出し・読みこみ ---------- */
 const pack=()=>({v:1,o:O.map(o=>[KEYS.indexOf(o.t),o.x,o.y,o.n||"",o.c||0]),g:G,r:rot,f:flat?1:0});
 /* 共有リンクは他人が作ったものかもしれないので、形を確かめてから入れる */
-function unpack(d){if(!d||!Array.isArray(d.o))return false;const keep=O;O=[];
+function unpack(d){if(!d||!Array.isArray(d.o))return false;seek=null;$("brFind").value="";const keep=O;O=[];
  d.o.slice(0,MAXO).forEach(a=>{if(!Array.isArray(a))return;const t=KEYS[a[0]],x=a[1],y=a[2];
   if(t&&Number.isInteger(x)&&Number.isInteger(y)&&fits(t,x,y))O.push({t,x,y,n:String(a[3]||"").slice(0,20),c:COL[a[4]]?a[4]:0})});
  if(!O.length&&d.o.length){O=keep;return false}
@@ -48,7 +49,7 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify({cur:pack(),saves})
 const snap=()=>JSON.stringify(pack());
 function mark(){const s=snap();if(undo[undo.length-1]!==s)undo.push(s);if(undo.length>80)undo.shift();redo=[]}
 function step(from,to){const now=snap();while(from.length&&from[from.length-1]===now)from.pop();if(!from.length){panel();return}to.push(now);unpack(JSON.parse(from.pop()));changed()}
-function changed(){store();panel();draw()}
+function changed(){store();members();panel();draw()}
 
 const b64=u=>{let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const un64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -125,14 +126,17 @@ function house(a,b,s,c,h,up){const z=zoom;const T=box(a,b,s,0,h,STONE);
 function crystal(x,y,w,h,c){poly([[x-w,y-h*.35],[x,y],[x,y-h]],shade(c,.72));poly([[x,y],[x+w,y-h*.35],[x,y-h]],shade(c,1.4));ol([[x-w,y-h*.35],[x,y],[x+w,y-h*.35],[x,y-h]],null)}
 function paw(x,y,r,c){cx.fillStyle=c;const e=(a,b,w,h)=>{cx.beginPath();cx.ellipse(x+a*r,y+b*r,w*r,h*r,0,0,7);cx.fill()};e(0,.28,.42,.3);e(-.52,-.08,.17,.2);e(-.19,-.34,.17,.21);e(.19,-.34,.17,.21);e(.52,-.08,.17,.2)}
 function thing(o,ghost){const[a,b,s]=rect(o),on=o===sel,z=zoom,ng=ghost==="ng",c=ng?"#f2606b":color(o),t=o.t,k=flat?1:TILT;
- cx.save();if(ghost)cx.globalAlpha=.75;cx.lineJoin="round";
+ cx.save();if(ghost)cx.globalAlpha=.75;else if(seek&&!seek.has(o))cx.globalAlpha=.3;cx.lineJoin="round";
  const m=view(a+s/2,b+s/2),X=m[0],Y=m[1],Q=quad(a,b,s,.05);
  const ell=(x,y,q,f,line)=>{cx.beginPath();cx.ellipse(x,y,q,q*k,0,0,7);if(f){cx.fillStyle=f;cx.fill()}if(line){cx.strokeStyle=INK;cx.lineWidth=line;cx.stroke()}};
  /* 足もとのマス。色分けと、何マス使うかがひと目でわかるように */
- if(on)glow(X,Y,z*s*1.6,"255,255,255",.7);
+ const lit=on||seek&&seek.has(o);if(lit)glow(X,Y,z*s*1.8,"255,250,200",.9);
  const g=t==="city"||ng?c:t==="flag"?"#7fc0ff":"#cfe0fb";
  poly(Q,`rgba(${rgb(g).join()},${t==="city"||ng?.5:.34})`,on?"#fff":`rgba(${rgb(g).join()},.95)`,on?Math.max(2.5,z*.16):Math.max(.8,z*.07));
- if(t==="city"){
+ if(t==="city"&&o.n){ // 名前のある都市は、家のかわりに名前の板にする（文字は label で書く）
+  const h=flat?0:z*.32,T=box(a+.06,b+.06,s-.12,0,h,c);ol(T,shade(c,1.5),lit?.2:.09);
+  const I=quad(a,b,s,.2).map(p=>lift(p,h));poly(I,null,"rgba(255,255,255,.75)",Math.max(.6,z*.06));
+ }else if(t==="city"){
   if(flat)roof(quad(a,b+.42,s,.42).map((p,i)=>p),c,0);
   else{cx.beginPath();cx.ellipse(X+z*.1,Y-z*.18,z*1.15,z*.62,0,0,7);cx.fillStyle="rgba(20,34,84,.3)";cx.fill();house(a+.72,b+.72,1.02,c,z*.62,z*.72)}
  }else if(t==="trap"){ // 丸い石の囲い
@@ -147,7 +151,7 @@ function thing(o,ghost){const[a,b,s]=rect(o),on=o===sel,z=zoom,ng=ghost==="ng",c
   for(let i=0;i<14;i++){const q=(i+.5)/14*Math.PI*2,x=X+Math.cos(q)*R*.88,v=y-h+Math.sin(q)*R*.88*k,w=z*.17;ol([[x-w,v],[x+w,v],[x+w,v-z*(flat?.22:.34)],[x-w,v-z*(flat?.22:.34)]],"#fff",.06)}
   if(h){const v=y+R*k;ol([[X-z*.42,v],[X+z*.42,v],[X+z*.42,v-h*.9],[X,v-h*1.25],[X-z*.42,v-h*.9]],WOOD);cx.strokeStyle=INK;cx.lineWidth=Math.max(.5,z*.05);cx.beginPath();cx.moveTo(X,v);cx.lineTo(X,v-h*1.2);cx.stroke()}
  }else if(t==="flag"){ // たれ幕の旗
-  const f=ng?"#f2606b":FIX.flag,q=flat?.62:1,y=flat?Y+z*.45:Y+z*.12,T=y-z*1.75*q,w=z*.52*q;
+  const f=ng?"#f2606b":FIX.flag,q=flat?.62:.8,y=flat?Y+z*.45:Y+z*.12,T=y-z*1.75*q,w=z*.52*q;
   if(!flat){cx.beginPath();cx.ellipse(X,y,z*.42,z*.2,0,0,7);cx.fillStyle="rgba(20,34,84,.4)";cx.fill()}
   const bar=(P,l,cl)=>{cx.strokeStyle=cl;cx.lineWidth=l;cx.lineCap="round";cx.beginPath();cx.moveTo(...P[0]);cx.lineTo(...P[1]);cx.stroke()};
   for(const[l,cl]of[[.26,INK],[.12,"#dfe9fb"]]){bar([[X,y],[X,T-z*.12]],z*l*q,cl);bar([[X-w*1.15,T],[X+w*1.15,T]],z*l*q,cl)}
@@ -168,15 +172,24 @@ function thing(o,ghost){const[a,b,s]=rect(o),on=o===sel,z=zoom,ng=ghost==="ng",c
   poly([[X-z*w,y-z*.12],[X,y],[X-z*.05,y-u]],shade(c,.75));poly([[X,y],[X+z*w,y-z*.12],[X-z*.05,y-u]],shade(c,1.15));
   poly([[X-z*w*.4,y-u*.58],[X-z*.08,y-u*.48],[X+z*.12,y-u*.62],[X+z*w*.38,y-u*.56],[X-z*.05,y-u]],"#fff");ol([[X-z*w,y-z*.12],[X,y],[X+z*w,y-z*.12],[X-z*.05,y-u]],null)}
  cx.restore()}
-/* 名札。幅はマス4つぶん(=3.9)、高さは1.3までなら、となりの都市の名札と重ならない */
 function label(o){const T=TY[o.t],t=o.n||(["trap","hq","mine","res"].includes(o.t)?T.n:"");if(!t||T.s<2)return;
+ const dim=seek&&!seek.has(o);cx.globalAlpha=dim?.3:1;if(o.t==="city")nameplate(o,t);else tag(o,t);cx.globalAlpha=1}
+/* 都市の名前。1〜3行に分けて、ひし形（平面のときは四角）に入るいちばん大きい字にする */
+function nameplate(o,t){const[a,b,s]=rect(o),z=zoom,m=view(a+s/2,b+s/2),ch=[...t],R=s*z;cx.font=`900 20px ${FONT}`;let L=null,fs=0;
+ for(let n=1;n<=3&&n<=ch.length;n++){const q=Math.ceil(ch.length/n),l=[];for(let i=0;i<ch.length;i+=q)l.push(ch.slice(i,i+q).join(""));
+  const w=Math.max(...l.map(x=>cx.measureText(x).width))/20,h=l.length*1.02,f=flat?Math.min(R*1.28/w,R*1.25/h):(n>1?1.03:1.12)*R/(w/2+h/2/TILT);if(f>fs*1.04){fs=f;L=l}}
+ fs=Math.min(fs,z*1.15);if(fs<3)return;const Y=m[1]-(flat?0:z*.32);
+ cx.font=`900 ${fs}px ${FONT}`;cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";cx.strokeStyle="rgba(255,255,255,.85)";cx.lineWidth=fs*.16;
+ L.forEach((x,i)=>{const y=Y+(i-(L.length-1)/2)*fs*1.02+fs*.04;cx.strokeText(x,m[0],y);cx.fillStyle="#101a3c";cx.fillText(x,m[0],y)})}
+/* 罠や本部の名札 */
+function tag(o,t){
  const[a,b,s]=rect(o),z=zoom,m=view(a+s/2,b+s/2),X=m[0],ch=[...t],W0=z*(flat?s*1.32:s*1.95);cx.font=`700 20px ${FONT}`;let L=null,fs=0;
  for(let n=1;n<=2&&n<=ch.length;n++){const q=Math.ceil(ch.length/n),l=[];for(let i=0;i<ch.length;i+=q)l.push(ch.slice(i,i+q).join(""));
   const w=Math.max(...l.map(x=>cx.measureText(x).width))/20,f=Math.min((W0-z*.25)/w,z*(n>1?.6:.74));if(f>fs*1.15){fs=f;L=l}}
  fs=Math.min(fs,20*Math.max(1,z/24));if(fs<3.5)return;
  cx.font=`700 ${fs}px ${FONT}`;const w=Math.max(...L.map(x=>cx.measureText(x).width))+fs*.7,h=L.length*fs*1.08+fs*.22,on=o===sel;
- const Y=o.t==="city"?m[1]+z*(flat?.78:.8):m[1]+z*(flat?s*.7-.5:s*TILT-.8);
- cx.beginPath();cx.roundRect(X-w/2,Y-h/2,w,h,Math.min(fs*.35,h/2));cx.fillStyle=on?"#fff":"rgba(28,45,96,.84)";cx.fill();cx.strokeStyle=on?INK:o.t==="city"?color(o):"#8fc4ff";cx.lineWidth=Math.max(.7,fs*.08);cx.stroke();
+ const Y=m[1]+z*(flat?s*.7-.5:s*TILT-.8);
+ cx.beginPath();cx.roundRect(X-w/2,Y-h/2,w,h,Math.min(fs*.35,h/2));cx.fillStyle=on?"#fff":"rgba(28,45,96,.84)";cx.fill();cx.strokeStyle=on?INK:"#8fc4ff";cx.lineWidth=Math.max(.7,fs*.08);cx.stroke();
  cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle=on?INK:"#e4f2ff";L.forEach((x,i)=>cx.fillText(x,X,Y+(i-(L.length-1)/2)*fs*1.08+fs*.04))}
 const SNOW=Array.from({length:90},(_,i)=>[(i*.618034)%1,(i*.754878+.1)%1,.5+(i*.324718)%1]); // 決まった位置の雪（描き直してもちらつかない）
 function paint(w,h){
@@ -215,7 +228,7 @@ function over(X,Y){const L=O.slice().sort((p,q)=>{const a=rect(p),b=rect(q);retu
 function spot(t,wx,wy,skip){const s=TY[t].s,bx=Math.round(wx-s/2),by=Math.round(wy-s/2);let best=null;
  for(let x=Math.floor(wx)-s+1;x<=Math.floor(wx);x++)for(let y=Math.floor(wy)-s+1;y<=Math.floor(wy);y++)if(fits(t,x,y,skip)){const d=Math.hypot(x+s/2-wx,y+s/2-wy);if(!best||d<best.d)best={x,y,d,ok:true}}
  return best||{x:bx,y:by,ok:false}}
-function tap(X,Y){const o=over(X,Y);
+function tap(X,Y){if(seek){seek=null;$("brFind").value="";members()}const o=over(X,Y);
  if(tool==="del"){if(o){mark();O=O.filter(q=>q!==o);if(sel===o)sel=null;changed()}return}
  if(o){sel=sel===o?null:o;panel();draw();return}
  if(tool==="hand"){sel=null;panel();draw();return}
@@ -283,6 +296,19 @@ function listSaves(){const b=$("brSaves");b.textContent="";
   d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent=_t("本当に消す？");setTimeout(()=>{delete d.dataset.ok;d.textContent=_t("消す")},4000);return}saves.splice(i,1);store();listSaves()};
   r.append(t,o,d);b.append(r)})}
 
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+/* ---------- だれがどこ？ ----------
+   名前を打つと、合う都市だけ光ってほかはうすくなる。一覧の名前を押すと、その場所へ飛ぶ */
+const norm=t=>t.normalize("NFKC").toLowerCase().replace(/\s/g,"");
+function jump(o){seek=new Set([o]);sel=o;zoom=Math.max(zoom,Math.min(24,W/18));px=py=0;const[a,b,s]=rect(o),v=view(a+s/2,b+s/2);px=W/2-v[0];py=(H-34)/2-v[1];members();panel();draw();
+ const q=cv.getBoundingClientRect();if(q.top<60||q.top>innerHeight*.6)window.scrollBy({top:q.top-90,behavior:calm.matches?"auto":"smooth"})}
+function members(){const q=norm($("brFind").value),A=O.filter(o=>o.t==="city"&&o.n).sort((a,b)=>dist(a)-dist(b)),M=q?A.filter(o=>norm(o.n).includes(q)):A,b=$("brMem");b.textContent="";
+ $("brWho").hidden=!A.length;
+ M.forEach(o=>{const e=document.createElement("button"),i=document.createElement("i");e.type="button";i.style.background=color(o);e.append(i,o.n);e.setAttribute("aria-pressed",!!(seek&&seek.size===1&&seek.has(o)));e.onclick=()=>jump(o);b.append(e)});
+ $("brNo").hidden=!!M.length;return M}
+$("brFind").addEventListener("input",e=>{seek=null;const M=members();if(e.target.value.trim()){seek=new Set(M);sel=null;panel();fit()}draw()});
+$("brFind").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){const M=members();if(M.length)jump(M[0])}});
+
 /* 道具ボタン。絵はマップと同じ描き方で、小さなキャンバスに描く */
 const SVG={hand:'<path d="M6 3.5l12.5 9.2-6 .9 3.4 6.2-2.5 1.3-3.3-6.3L6 19z"/>',del:'<path d="M9 19.5h10M5 14.5l8.5-9 5.5 5-8.3 9H9z"/>'};
 function icon(t,c){const keep=[cx,zoom,px,py,rot,flat,sel],k=3,s=TY[t].s;c.width=54*k;c.height=42*k;cx=c.getContext("2d");cx.scale(k,k);rot=0;flat=false;sel=null;px=py=0;zoom={1:15,2:11.5,3:7.2}[s];
@@ -295,7 +321,7 @@ function icon(t,c){const keep=[cx,zoom,px,py,rot,flat,sel],k=3,s=TY[t].s;c.width
 COL.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.title=CN[i];b.setAttribute("aria-label",CN[i]);if(c)b.style.background=c;else b.textContent=CN[0];
  b.onclick=()=>{if(!sel)return;mark();sel.c=i;changed()};$("brCols").append(b)});
 $("brName").addEventListener("focus",mark);
-$("brName").addEventListener("input",e=>{if(sel){sel.n=e.target.value.slice(0,20);store();draw()}});
+$("brName").addEventListener("input",e=>{if(sel){sel.n=e.target.value.slice(0,20);store();members();draw()}});
 $("brName").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)e.target.blur()});
 $("brDel").onclick=remove;
 $("brUndo").onclick=()=>step(undo,redo);$("brRedo").onclick=()=>step(redo,undo);
@@ -318,18 +344,18 @@ $("brShare").onclick=async()=>{copy(location.origin+location.pathname+(EN?"?lang
 $("brSave").onclick=()=>{const n=$("brSaveN").value.trim().slice(0,30)||_t("配置 {0}",new Date().toLocaleDateString(EN?"en-US":"ja-JP")),d=pack(),i=saves.findIndex(s=>s.n===n);
  if(i>=0)saves[i].d=d;else saves.unshift({n,d});saves=saves.slice(0,30);$("brSaveN").value="";store();listSaves();msg(_t("「{0}」で保存したﾖ",n))};
 /* 画像：いまの向き・見え方のまま、全体を1枚にする */
-$("brPng").onclick=async()=>{const keep=[zoom,px,py,sel,cx.getTransform(),cv.width,cv.height],w=1600;sel=null;
+$("brPng").onclick=async()=>{const keep=[zoom,px,py,sel,cx.getTransform(),cv.width,cv.height,seek],w=1600;sel=seek=null;
  zoom=10;px=py=0;const B=bounds(),h=Math.round(Math.max(900,Math.min(2200,(w-120)*(B[3]-B[1])/(B[2]-B[0])+350)));
  cv.width=w;cv.height=h;cx.setTransform(1,0,0,1,0,0);center(w,h-230,60);py+=165;paint(w,h);
  flakes(w,h,2.6);cx.fillStyle="#fff";cx.textBaseline="alphabetic";cx.textAlign="left";cx.font=`900 50px ${FONT}`;cx.lineJoin="round";cx.strokeStyle=INK;cx.lineWidth=10;cx.strokeText(_t("熊罠の配置"),56,98);cx.fillText(_t("熊罠の配置"),56,98);
  cx.font=`500 24px ${FONT}`;cx.fillText(_t("ホワサバの犬ツール"),58,140);cx.textAlign="right";cx.font=`500 20px ${FONT}`;cx.fillText(_t("個人が作った非公式のツール"),w-48,h-36);
  const bl=await new Promise(r=>cv.toBlob(r,"image/png"));
- [zoom,px,py,sel]=keep;cv.width=keep[5];cv.height=keep[6];cx.setTransform(keep[4]);draw();
+ [zoom,px,py,sel]=keep;seek=keep[7];cv.width=keep[5];cv.height=keep[6];cx.setTransform(keep[4]);draw();
  if(bl)saveFile(_t("熊罠の配置")+".png",bl,"image/png")};
 
 /* ---------- ふる雪 ----------
    マップの上に重ねた別のキャンバスで動かす（マップ本体は描き直さない）。動きを減らす設定の人には止めて見せる */
-const sn=$("brSnow"),sc=sn.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)");let st=0,sl=0;
+const sn=$("brSnow"),sc=sn.getContext("2d");let st=0,sl=0;
 function snowing(t){st=0;if(!cv.offsetParent)return;if(t-sl>33){sl=t;if(sn.width!==Math.round(W)||sn.height!==Math.round(H)){sn.width=Math.round(W);sn.height=Math.round(H)}sc.clearRect(0,0,W,H);sc.fillStyle="#fff";
   const n=W<600?40:80;for(let i=0;i<n;i++){const p=SNOW[i],y=(p[1]+t*.000022*p[2])%1,x=p[0]+Math.sin(t*.0004+i)*.012;sc.globalAlpha=.2+p[2]*.3;sc.beginPath();sc.arc(x*W,y*H,p[2]*1.5,0,7);sc.fill()}}
  if(!calm.matches)st=requestAnimationFrame(snowing)}
@@ -349,5 +375,5 @@ window.renderBear=function(){
   const had=d&&unpack(d.cur);size();ready=true;if(!had&&!/^#bear=/.test(location.hash))template(1,50);
   listSaves();fit();new ResizeObserver(()=>{size();draw()}).observe(cv);if(document.fonts)document.fonts.ready.then(draw)}
  else size();
- panel();draw();snow();link()};
+ members();panel();draw();snow();link()};
 })();
