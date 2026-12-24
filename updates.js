@@ -1,6 +1,8 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-24","up","SvSの記事をリライト。画像アルバムにSvSの早見表11枚を追加","Rewrote the SvS guide and added 11 SvS cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/nadb57e94a21b"],
+["2026-12-24","fix","SvSの日程を修正。王城争奪戦は最長で翌2時まで（2.5時間の連続占領で決着）、戦地救急フェーズは火曜の朝までﾀﾞﾖｫ","Fixed the SvS schedule: the castle battle ends by 17:00 UTC (or after 2.5 hours held in a row), and Field Triage runs until the end of Monday UTC","#svs"],
 ["2026-12-24","up","ペット一覧の記事をリライト。早見表10枚を画像アルバムに追加して、ジャイアントバクがレベルごとに見つける餌の数も入れたﾖ","Rewrote the pets guide, added its 10 cheat sheets to the album, and filled in how much Pet Food Giant Tapir finds at each skill level","#album"],
 ["2026-12-24","up","「T12解放ガイド」の記事をリライト。画像アルバムに早見表9枚を追加","Rewrote the T12 unlock guide and added 9 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/n3a2ee915437f"],
 ["2026-12-24","up","画像アルバムに「旅路の選択肢」を追加（早見表8枚）。note記事も38イベントに増やして作り直したﾖ","Added Tundra Trek choices to the album (8 cheat sheets, in Japanese). The note guide now covers 38 events","https://note.com/howasaba_inu/n/n43909a11f883"],
