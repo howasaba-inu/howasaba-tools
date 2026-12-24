@@ -613,7 +613,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 .br-ic button:hover,.br-tools button:hover{background:var(--mist)}.br-ic button[aria-pressed=true],.br-tools button[aria-pressed=true]{background:var(--pill);color:var(--pillink)}
 .br-st{left:12px;top:12px;border-radius:18px;padding:6px 14px;font-size:13px;line-height:1.6;min-height:48px;display:flex;flex-direction:column;justify-content:center;pointer-events:none}.br-st b{font-weight:700}#brOut{color:light-dark(#c2410c,#ffb27d);font-weight:700}#brOut:empty{display:none}
 .br-tools{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;max-width:calc(100% - 24px);padding:5px;border-radius:22px;overflow-x:auto;scrollbar-width:none}.br-tools::-webkit-scrollbar{display:none}
-.br-tools button{flex:none;min-width:76px;height:68px;border:0;border-radius:17px;background:none;color:inherit;padding:3px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap}
+.br-tools button{flex:none;min-width:70px;height:68px;border:0;border-radius:17px;background:none;color:inherit;padding:3px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap}
 .br-tools canvas{width:54px;height:42px}.br-tools svg{width:26px;height:26px;margin:9px 0 7px}
 
 .br-map :focus-visible{outline-offset:-3px}
@@ -627,6 +627,9 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 .br .pill{padding:9px 16px;font-size:14px}.br .pill:disabled{opacity:.4;cursor:default}
 .br label{font-size:13px;color:var(--sub)}.br textarea.fld{height:110px;resize:vertical;margin-top:8px}
 .br-col{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.br-col button{width:44px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:12px;padding:0}.br-col button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.br-gl span{align-self:center;font-size:13px;color:var(--sub);margin-right:4px}.br-look{display:flex;gap:4px;padding:4px;margin-top:14px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}.br-look button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;color:inherit;font-size:14px;font-weight:700}.br-look button[aria-pressed=true],.br-gt button[aria-pressed=true]{background:var(--pill);color:var(--pillink)}
+.br-gt button{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font-weight:700;padding:0}.br-gt th,.br-gt td{vertical-align:middle}
+.br-ck{display:flex;align-items:center;gap:8px;min-height:40px}.br-ck input{width:20px;height:20px}.br-gt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}.br-gt th,.br-gt td{padding:4px 2px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}.br-gt thead th{color:var(--sub);font-weight:400}
 .br-sv{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.br-sv b{flex:1;font-size:14px;overflow-wrap:anywhere}.br-sv .pill{padding:6px 12px;white-space:nowrap}
 .br [hidden]{display:none!important}
 @media(max-width:900px){.br{grid-template-columns:minmax(0,1fr)}}
@@ -640,24 +643,27 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
       <div class="br-st"><b id="brStat"></b><span id="brOut"></span></div>
       <div class="br-ic"><button type="button" id="brIn" aria-label="拡大" title="拡大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="brOutz" aria-label="縮小" title="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" id="brFit" aria-label="全体を見る" title="全体を見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button type="button" id="brRot" aria-label="90度回す" title="90度回す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M17.5 3v4.2h-4.2"/></svg></button><button type="button" id="brFlat" aria-label="平面で見る" title="平面で見る" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM12 5v14M5 12h14"/></svg></button></div>
       <div class="br-tools" id="brTools" role="group" aria-label="置く物"></div></div>
+    <div class="br-look" role="group" aria-label="見た目"><button type="button" id="brNor" aria-pressed="true">ふつうの見た目</button><button type="button" id="brPix" aria-pressed="false">ドット絵</button></div>
     <div class="br-act"><button type="button" class="pill ghost" id="brUndo">↶ 戻す</button><button type="button" class="pill ghost" id="brRedo">↷ やり直す</button><button type="button" class="pill" id="brPng">画像で保存</button><button type="button" class="pill" id="brShare">共有リンクをコピー</button></div>
     <p id="brMsg" aria-live="polite"></p>
     <section class="box" id="brOutBox" style="margin-top:14px" hidden><div id="brUrlW" hidden><h3>共有リンク</h3><input class="fld" id="brUrl" readonly aria-label="共有リンク" style="margin-top:10px;width:100%"><p class="note">とちゅうで切れると開けないから、全部コピーして送ってﾈ。</p></div><div id="brImgW" hidden><h3>配置の画像</h3><img id="brImg" alt="配置の画像" style="display:block;max-width:100%;border-radius:14px;margin-top:10px"><p class="note">画像を長押し（PCは右クリック）でも保存できるﾖ。</p></div></section>
     <section class="box" id="brWho" style="margin-top:14px" hidden><h3>だれがどこ？</h3><input class="fld" id="brFind" type="search" maxlength="20" aria-label="名前でさがす" placeholder="名前でさがす" style="margin-top:10px"><div class="br-mem" id="brMem"></div><p class="note" id="brNo" hidden>その名前の都市はないﾖ。</p><p class="note">名前を押すと、その都市へ飛んで光るﾖ。並びは罠に近い順ﾈ。</p></section>
     <section class="box" style="margin-top:14px"><h3>選んだ物</h3><p class="note" id="brNone">マップで物をタップすると、ここで名前や色を変えられるﾖ。</p>
       <div id="brSel" hidden><div class="row"><b id="brSelT"></b><span class="note" id="brInfo" style="margin:0"></span></div>
-      <div id="brNameW" class="row"><input class="fld" id="brName" maxlength="20" aria-label="名前" placeholder="名前"></div><div class="br-col" id="brCols" role="group" aria-label="色"></div>
+      <div id="brNameW" class="row"><input class="fld" id="brName" maxlength="20" aria-label="名前" placeholder="名前"></div><div class="br-col" id="brCols" role="group" aria-label="色"></div><div id="brGl" class="br-col br-gl" role="group" aria-label="地球儀のレベル"><span>地球儀</span></div>
       <div class="row"><button type="button" class="pill ghost" id="brDel">これを消す</button></div></div></section>
     <p class="note">空きマスをタップで置く。置いた物をタップで選んで、そのままドラッグで移動。何もない所のドラッグで地図が動いて、2本指で拡大できるﾖ。</p>
     <p class="note">都市の色は、罠の中心から6マスまでがオレンジ、10マスまでが黄、それより遠いとクリーム色（目安）。白い線の内側が、旗と本部で取れる領地ﾅﾘ。</p>
   </div><div>
     <section class="box"><h3>ひな形から作る</h3><div class="row"><label for="brK">罠</label><select class="fld" id="brK"><option value="1">1</option><option value="2">2</option></select><label for="brN">都市の数</label><input class="fld" id="brN" type="number" min="1" max="100" inputmode="numeric" value="50"></div>
       <div class="row"><button type="button" class="pill" id="brMake">この数で作る</button><button type="button" class="pill ghost" id="brClear">ぜんぶ消す</button></div></section>
+    <section class="box"><h3>地球儀のバフ範囲</h3><div class="row"><label class="br-ck"><input type="checkbox" id="brRng" checked>マップに範囲を出す</label></div><p class="note" id="brGn"></p>
+      <table class="br-gt"><thead><tr><th>Lv</th><th>範囲</th><th>都市</th><th>防衛</th><th>訓練</th><th>採集</th></tr></thead><tbody id="brGt"></tbody></table><p class="note">範囲は地球儀の都市をふくむマス数、都市は届く最大の数。防衛は、自分の都市を守る兵士の攻撃と防御ﾅﾘ。都市の半分（2マス）以上が範囲に入ると届いて、重なったらレベルが高いほうだけ効くﾖ。レベルの数字を押すと、選んだ都市がそのレベルの地球儀に変わる。何も選んでいないときは、次に置く地球儀のレベルになるﾈ。</p></section>
     <section class="box"><h3>名前をまとめて入れる</h3><p class="note">1行に1人。罠に近い、名前のない都市から順に入るﾖ。</p><textarea class="fld" id="brNames" aria-label="名前のリスト（1行に1人）"></textarea><div class="row"><button type="button" class="pill" id="brFill">近い順に入れる</button><button type="button" class="pill ghost" id="brUnname">名前をぜんぶ消す</button></div></section>
     <section class="box"><h3>ゲーム内の座標</h3><p class="note">1つめの罠の中心の座標を入れると、選んだ物の座標も出るﾖ。罠以外は、X・Yがいちばん小さいマスの座標ﾅﾘ。向きがゲームとちがうときは、マップの回すボタンで合わせてﾈ。</p><div class="row"><label for="brX">X</label><input class="fld" id="brX" type="number" inputmode="numeric"><label for="brY">Y</label><input class="fld" id="brY" type="number" inputmode="numeric"></div><div class="row"><button type="button" class="pill ghost" id="brList">名前と座標のリストをコピー</button></div></section>
     <section class="box"><h3>保存した配置</h3><div class="row"><input class="fld" id="brSaveN" maxlength="30" aria-label="配置の名前" placeholder="配置の名前"><button type="button" class="pill" id="brSave">保存</button></div><div id="brSaves" style="margin-top:10px"></div><p class="note">この端末のブラウザに保存されるﾖ。共有リンクには入れた名前も入るから、見せたい人にだけ送ってﾈ。</p></section>
   </div></div>
-  <p class="note" style="margin:8px 0 60px">※マス数は、都市2×2、旗1×1（領地7×7）、同盟罠・本部・大型採取場3×3（本部の領地15×15）、同盟資源2×2で計算してるﾖ。攻略サイトをもとにした値なので、実際に置く前にゲーム内でも確認してﾈ。個人が作った非公式のツールで、公式の提供・承認・監修を受けたものではないﾅﾘ。</p>
+  <p class="note" style="margin:8px 0 60px">※マス数は、都市・地球儀2×2、旗1×1（領地7×7）、同盟罠・本部・大型採取場3×3（本部の領地15×15）、同盟資源2×2で計算してるﾖ。攻略サイトをもとにした値なので、実際に置く前にゲーム内でも確認してﾈ。個人が作った非公式のツールで、公式の提供・承認・監修を受けたものではないﾅﾘ。</p>
 </div></section>
 
 <section class="view" id="v-heroes"><div class="wrap">
