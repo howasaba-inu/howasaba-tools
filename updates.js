@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-24","fix","SvSの日程を修正。王城争奪戦は最長で翌2時まで（2.5時間の連続占領で決着）、戦地救急フェーズは火曜の朝までﾀﾞﾖｫ","Fixed the SvS schedule: the castle battle ends by 17:00 UTC (or after 2.5 hours held in a row), and Field Triage runs until the end of Monday UTC","#svs"],
 ["2026-12-24","new","ゲームと同じ斜めの見た目で組める「熊罠の配置」を追加","New tool: plan your Bear Trap layout in the same tilted view as the game","#bear"],
 ["2026-12-24","fix","T11の計算で、出撃部隊容量Lv.5の火晶微粒子が6個少なかったのを修正。兵舎FC8の精錬火晶も1個直したﾖ","Fixed T11 Deployment Capacity Lv. 5, which was 6 Fire Crystal Shards too low, and camp FC8, which was 1 Refined Fire Crystal too high","#mat"],
 ["2026-12-24","new","素材計算に「T11スキル」「T12スキル」「領主装備・宝石」を追加。今と目標をえらぶだけで、必要な数が出るﾖ","Added T11 skills, T12 skills, Chief Gear and Chief Charms to the material calculator. Pick your current and target levels to see what you need","#mat"],
