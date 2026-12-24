@@ -338,7 +338,7 @@ function panel(){
   if(G)I.push(sel.t==="trap"?_t("中心 X:{0} Y:{1}",sel.x+1+G[0],sel.y+1+G[1]):"X:"+(sel.x+G[0])+" Y:"+(sel.y+G[1]));
   $("brInfo").textContent=I.join(EN?" / ":"／")}
  const a=anchor();["brX","brY"].forEach((id,i)=>{if(document.activeElement!==$(id))$(id).value=G?a[i]+G[i]:""});
- $("brList").disabled=!G;$("brPix").setAttribute("aria-pressed",pix);$("brPix").textContent=pix?_t("ふつうの見た目にもどす"):_t("ドット絵で見る");$("brRng").checked=showR;
+ $("brList").disabled=!G;$("brPix").setAttribute("aria-pressed",pix);$("brNor").setAttribute("aria-pressed",!pix);document.querySelectorAll("#brGt button").forEach((b,i)=>b.setAttribute("aria-pressed",i+1===(sel&&sel.l||lastL)));$("brRng").checked=showR;
  $("brGn").textContent=n("globe")?_t("地球儀 {0}・バフが届く都市 {1}",n("globe"),M.size):""}
 function listSaves(){const b=$("brSaves");b.textContent="";
  if(!saves.length){const p=document.createElement("p");p.className="note";p.textContent=_t("まだ保存した配置はないﾖ。");b.append(p)}
@@ -379,14 +379,17 @@ $("brDel").onclick=remove;
 $("brUndo").onclick=()=>step(undo,redo);$("brRedo").onclick=()=>step(redo,undo);
 $("brIn").onclick=()=>zoomAt(1.3,W/2,H/2);$("brOutz").onclick=()=>zoomAt(1/1.3,W/2,H/2);$("brFit").onclick=fit;
 $("brRot").onclick=()=>{rot=(rot+1)%4;store();fit()};
-const lvB=(l,t)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{if(!sel||!isC(sel))return;mark();if(l){sel.t="globe";sel.l=lastL=l}else{sel.t="city";delete sel.l}changed()};$("brGl").append(b)};
+/* 選んだ都市のレベルを変える。何も選んでいなければ、次に置く地球儀のレベルになる */
+const setL=l=>{if(sel&&isC(sel)){mark();if(l){sel.t="globe";sel.l=lastL=l}else{sel.t="city";delete sel.l}changed()}else if(l){lastL=l;tool="globe";sel=null;panel();draw()}};
+const lvB=(l,t)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>setL(l);$("brGl").append(b)};
 lvB(0,_t("なし"));for(let l=1;l<=6;l++)lvB(l,l);
-$("brGt").innerHTML=GL.map((g,i)=>g?`<tr><th>${i}</th><td>${2+g.r*2}×${2+g.r*2}</td><td>${g.n}</td><td>+${g.d}%</td><td>+${g.t}%</td><td>+${g.g}%</td></tr>`:"").join("");
+$("brGt").innerHTML=GL.map((g,i)=>g?`<tr><th><button type="button">${i}</button></th><td>${2+g.r*2}×${2+g.r*2}</td><td>${g.n}</td><td>+${g.d}%</td><td>+${g.t}%</td><td>+${g.g}%</td></tr>`:"").join("");
+document.querySelectorAll("#brGt button").forEach((b,i)=>b.onclick=()=>setL(i+1));
 $("brRng").onchange=e=>{showR=e.target.checked;store();draw()};
 /* ドット絵で見る。文字のフォントは、使うときだけ読みこむ */
 function setPix(v){pix=v;TILT=v?PT:.707;if(v&&!document.getElementById("brPf")){const l=document.createElement("link");l.id="brPf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap";l.onload=()=>document.fonts.load(`20px "DotGothic16"`,O.map(o=>o.n).join("")+"地球儀本部大型採取場同盟資源熊罠配置0123456789").then(draw,()=>{});document.head.append(l)}
  document.querySelectorAll("#brTools canvas").forEach(c=>icon(c.parentElement.dataset.t,c))}
-$("brPix").onclick=()=>{setPix(!pix);store();panel();fit()};
+[["brNor",false],["brPix",true]].forEach(([id,v])=>$(id).onclick=()=>{if(pix===v)return;setPix(v);store();panel();fit()});
 $("brFlat").onclick=()=>{flat=!flat;changed();fit()};
 $("brMake").onclick=()=>{const n=Math.max(1,Math.min(100,Math.round(+$("brN").value)||50));$("brN").value=n;mark();template(+$("brK").value,n);changed();fit();msg(_t("ひな形を作ったﾖ。「戻す」で前の配置に戻れるﾈ"))};
 $("brClear").onclick=()=>{mark();O=[];sel=null;changed();msg(_t("ぜんぶ消したﾖ。「戻す」で元に戻せるﾈ"))};
