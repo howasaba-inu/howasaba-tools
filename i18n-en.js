@@ -181,7 +181,7 @@ ui:{
 "下半分":"Bottom half",
 "右半分":"Right half",
 "左半分":"Left half",
-"レッドゾーン全部":"Whole red zone",
+"1〜4周目":"Rings 1-4",
 "1周目":"Ring 1",
 "2周目":"Ring 2",
 "3周目":"Ring 3",
