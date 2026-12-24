@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-25","new","画像アルバムと記事一覧に「同盟大作戦」を追加（早見表9枚）","Added Alliance Showdown to the album and article list (9 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/ne2f702d34f4d"],
 ["2026-12-25","fix","「熊罠の配置」の画像保存と共有リンクを、iPhone・iPadや古い端末でも使いやすく修正","Bear Trap layout: saving images and share links now work better on iPhone, iPad and older devices","#bear"],
 ["2026-12-24","new","画像アルバムと記事一覧に「イベント一覧」を追加（早見表8枚）","Added the event list and yearly calendar to the album and article list (8 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/n757def7107d4"],
 ["2026-12-24","new","画像アルバムと記事一覧に「最強領主」を追加（早見表8枚）","Added Hall of Chiefs to the album and article list (8 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/n2a65b98802f0"],
