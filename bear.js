@@ -436,7 +436,7 @@ async function link(){const m=location.hash.match(/^#bear=([zj][\w-]+)$/);if(!m)
   undo=[];redo=[];changed();fit();msg(_t("共有された配置を開いたﾖ"))}catch(e){msg(_t("このリンクは読めなかったﾖ"))}
  return true}
 /* 王城まわりの配置（castle.js）でも使う部品 */
-window.HWBear={enc:encode,dec:decode,PF};
+window.HWBear={enc:encode,dec:decode,PF,GL,globeArt};
 window.renderBear=function(){
  if(!ready){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(d){showR=d.showR!==false;if(d.pix)setPix(true)}
