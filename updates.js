@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-24","up","「T12解放ガイド」の記事をリライト。画像アルバムに早見表9枚を追加","Rewrote the T12 unlock guide and added 9 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/n3a2ee915437f"],
 ["2026-12-24","up","画像アルバムに「旅路の選択肢」を追加（早見表8枚）。note記事も38イベントに増やして作り直したﾖ","Added Tundra Trek choices to the album (8 cheat sheets, in Japanese). The note guide now covers 38 events","https://note.com/howasaba_inu/n/n43909a11f883"],
 ["2026-12-24","new","ゲームと同じ斜めの見た目で組める「熊罠の配置」を追加","New tool: plan your Bear Trap layout in the same tilted view as the game","#bear"],
 ["2026-12-24","fix","T11の計算で、出撃部隊容量Lv.5の火晶微粒子が6個少なかったのを修正。兵舎FC8の精錬火晶も1個直したﾖ","Fixed T11 Deployment Capacity Lv. 5, which was 6 Fire Crystal Shards too low, and camp FC8, which was 1 Refined Fire Crystal too high","#mat"],
