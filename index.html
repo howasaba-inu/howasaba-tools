@@ -617,6 +617,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
       <div class="br-tools" id="brTools" role="group" aria-label="置く物"></div></div>
     <div class="br-act"><button type="button" class="pill ghost" id="brUndo">↶ 戻す</button><button type="button" class="pill ghost" id="brRedo">↷ やり直す</button><button type="button" class="pill" id="brPng">画像で保存</button><button type="button" class="pill" id="brShare">共有リンクをコピー</button></div>
     <p id="brMsg" aria-live="polite"></p>
+    <section class="box" id="brOutBox" style="margin-top:14px" hidden><div id="brUrlW" hidden><h3>共有リンク</h3><input class="fld" id="brUrl" readonly aria-label="共有リンク" style="margin-top:10px;width:100%"><p class="note">とちゅうで切れると開けないから、全部コピーして送ってﾈ。</p></div><div id="brImgW" hidden><h3>配置の画像</h3><img id="brImg" alt="配置の画像" style="display:block;max-width:100%;border-radius:14px;margin-top:10px"><p class="note">画像を長押し（PCは右クリック）でも保存できるﾖ。</p></div></section>
     <section class="box" id="brWho" style="margin-top:14px" hidden><h3>だれがどこ？</h3><input class="fld" id="brFind" type="search" maxlength="20" aria-label="名前でさがす" placeholder="名前でさがす" style="margin-top:10px"><div class="br-mem" id="brMem"></div><p class="note" id="brNo" hidden>その名前の都市はないﾖ。</p><p class="note">名前を押すと、その都市へ飛んで光るﾖ。並びは罠に近い順ﾈ。</p></section>
     <section class="box" style="margin-top:14px"><h3>選んだ物</h3><p class="note" id="brNone">マップで物をタップすると、ここで名前や色を変えられるﾖ。</p>
       <div id="brSel" hidden><div class="row"><b id="brSelT"></b><span class="note" id="brInfo" style="margin:0"></span></div>

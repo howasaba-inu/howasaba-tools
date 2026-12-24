@@ -47,7 +47,7 @@ function unpack(d){if(!d||!Array.isArray(d.o))return false;seek=null;$("brFind")
  if(!O.length&&d.o.length){O=keep;return false}
  G=Array.isArray(d.g)&&d.g.length===2&&d.g.every(Number.isInteger)?[d.g[0],d.g[1]]:null;
  rot=[0,1,2,3].includes(d.r)?d.r:0;flat=!!d.f;sel=null;return true}
-function store(){try{localStorage.setItem(KEY,JSON.stringify({cur:pack(),saves}))}catch(e){msg(_t("この端末に保存できなかったﾖ"))}}
+function store(){ready&&prep();try{localStorage.setItem(KEY,JSON.stringify({cur:pack(),saves}))}catch(e){msg(_t("この端末に保存できなかったﾖ"))}}
 const snap=()=>JSON.stringify(pack());
 function mark(){const s=snap();if(undo[undo.length-1]!==s)undo.push(s);if(undo.length>80)undo.shift();redo=[]}
 function step(from,to){const now=snap();while(from.length&&from[from.length-1]===now)from.pop();if(!from.length){panel();return}to.push(now);unpack(JSON.parse(from.pop()));changed()}
@@ -58,7 +58,22 @@ const un64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.c
 const pipe=async(u,st)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(st)).arrayBuffer());
 async function encode(){const u=new TextEncoder().encode(snap());
  try{return "z"+b64(await pipe(u,new CompressionStream("deflate-raw")))}catch(e){return "j"+b64(u)}}
-async function decode(s){if(s.length>30000)throw 0;let u=un64(s.slice(1));if(s[0]==="z")u=await pipe(u,new DecompressionStream("deflate-raw"));
+/* 古いiPhone・iPad（iOS 16.3以前）には DecompressionStream がないので、自前でほどく。outの上限は、壊れたリンクで固まらないため */
+function inflate(d){let p=0,b=0,n=0;const out=[],bits=k=>{while(n<k){if(p>=d.length)throw 0;b|=d[p++]<<n;n+=8}const v=b&(1<<k)-1;b>>>=k;n-=k;return v};
+ const tree=L=>{const c=Array(16).fill(0),o=[0],y=[];L.forEach(l=>{if(l)c[l]++});for(let i=0;i<15;i++)o[i+1]=o[i]+c[i];L.forEach((l,i)=>{if(l)y[o[l]++]=i});return{c,y}};
+ const sym=t=>{let c=0,f=0,i=0;for(let l=1;l<16;l++){c|=bits(1);const k=t.c[l];if(c-k<f)return t.y[i+c-f];i+=k;f=f+k<<1;c<<=1}throw 0};
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+ for(let end=0;!end;){end=bits(1);const t=bits(2);
+  if(t===0){b=n=0;const l=d[p]|d[p+1]<<8;p+=4;if(!(p+l<=d.length))throw 0;for(let i=0;i<l;i++)out.push(d[p++]);continue}
+  if(t===3)throw 0;let A,B;
+  if(t===1){A=tree(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));B=tree(Array(30).fill(5))}
+  else{const a=bits(5)+257,c=bits(5)+1,m=bits(4)+4,q=Array(19).fill(0),L=[];for(let i=0;i<m;i++)q[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=bits(3);const T=tree(q);
+   while(L.length<a+c){const s=sym(T);if(s<16)L.push(s);else{const v=s===16?L[L.length-1]:0;if(v===undefined)throw 0;for(let r=s===16?3+bits(2):s===17?3+bits(3):11+bits(7);r--;)L.push(v)}}
+   A=tree(L.slice(0,a));B=tree(L.slice(a,a+c))}
+  for(let s;(s=sym(A))!==256;){if(s<256)out.push(s);else{s-=257;if(!(s<29))throw 0;const l=LB[s]+bits(LX[s]),k=sym(B);if(!(k<30))throw 0;const f=DB[k]+bits(k<4?0:(k>>1)-1);if(f>out.length)throw 0;for(let i=0;i<l;i++)out.push(out[out.length-f])}
+   if(out.length>300000)throw 0}}
+ return new Uint8Array(out)}
+async function decode(s){if(s.length>30000)throw 0;let u=un64(s.slice(1));if(s[0]==="z")u=inflate(u);
  return JSON.parse(new TextDecoder().decode(u))}
 
 /* ---------- ひな形 ----------
@@ -288,9 +303,14 @@ $("brUnname").onclick=()=>{mark();O.forEach(o=>{if(o.t==="city")o.n=""});changed
 const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);msg(ok)}catch(e){window.prompt(_t("コピーしてね"),t)}};
 $("brList").onclick=()=>{if(!G)return;const L=O.filter(o=>o.t==="city"&&o.n).sort((a,b)=>dist(a)-dist(b)).map(o=>`${o.n} X:${o.x+G[0]} Y:${o.y+G[1]}`);
  if(!L.length){msg(_t("名前の入った都市がまだないﾖ"));return}copy(L.join("\n"),_t("{0}人ぶんの座標をコピーしたﾖ",L.length))};
-$("brShare").onclick=async()=>{copy(location.origin+location.pathname+(EN?"?lang=en":"")+"#bear="+await encode(),_t("リンクをコピーしたﾖ。開くと同じ配置が見られるﾈ"))};
+/* iPhone・iPadは、押してから少しでも待つとコピーを断られるので、リンクは配置が変わるたびに先に作っておく */
+let url="",urlN=0;async function prep(){const n=++urlN;url="";const s=await encode();if(n===urlN)url=location.origin+location.pathname+(EN?"?lang=en":"")+"#bear="+s}
+$("brShare").onclick=async()=>{if(!url)await prep();const u=url;$("brOutBox").hidden=$("brUrlW").hidden=false;$("brImgW").hidden=true;$("brUrl").value=u;
+ try{await navigator.clipboard.writeText(u);msg(_t("リンクをコピーしたﾖ。開くと同じ配置が見られるﾈ"))}catch(e){$("brUrl").focus();$("brUrl").select();msg(_t("下のリンクを長押しして、全部コピーしてﾈ"))}};
+$("brUrl").onclick=e=>e.target.select();
 $("brSave").onclick=()=>{const n=$("brSaveN").value.trim().slice(0,30)||_t("配置 {0}",new Date().toLocaleDateString(EN?"en-US":"ja-JP")),d=pack(),i=saves.findIndex(s=>s.n===n);
  if(i>=0)saves[i].d=d;else saves.unshift({n,d});saves=saves.slice(0,30);$("brSaveN").value="";store();listSaves();msg(_t("「{0}」で保存したﾖ",n))};
+let imgU="";const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1); // iPadはMacと名のる
 /* 画像：いまの向き・見え方のまま、全体を1枚にする */
 $("brPng").onclick=async()=>{const keep=[zoom,px,py,sel,cx.getTransform(),cv.width,cv.height,seek],w=1600;sel=seek=null;
  zoom=10;px=py=0;const B=bounds(),h=Math.round(Math.max(900,Math.min(2200,(w-120)*(B[3]-B[1])/(B[2]-B[0])+350)));
@@ -299,7 +319,13 @@ cx.fillStyle="#fff";cx.textBaseline="alphabetic";cx.textAlign="left";cx.font=`70
  cx.font=`500 24px ${FONT}`;cx.fillText(_t("ホワサバの犬ツール"),58,140);cx.textAlign="right";cx.font=`500 20px ${FONT}`;cx.fillText(_t("個人が作った非公式のツール"),w-48,h-36);
  const bl=await new Promise(r=>cv.toBlob(r,"image/png"));
  [zoom,px,py,sel]=keep;seek=keep[7];cv.width=keep[5];cv.height=keep[6];cx.setTransform(keep[4]);draw();
- if(bl)saveFile(_t("熊罠の配置")+".png",bl,"image/png")};
+ if(!bl){msg(_t("画像を作れなかったﾖ"));return}
+ /* iPhone・iPadはダウンロードだと見つけにくいので、画像を下に出して、共有メニュー（「画像を保存」やLINEなど）も開く */
+ if(imgU)URL.revokeObjectURL(imgU);imgU=URL.createObjectURL(bl);$("brImg").src=imgU;$("brOutBox").hidden=$("brImgW").hidden=false;$("brUrlW").hidden=true;
+ const nm=_t("熊罠の配置")+".png";
+ if(!IOS){saveFile(nm,bl,"image/png");return}
+ try{const f=new File([bl],nm,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]})}catch(e){}
+ msg(_t("下に画像を出したﾖ。長押しでも保存できるﾈ"))};
 
 /* ---------- 表示 ---------- */
 async function link(){const m=location.hash.match(/^#bear=([zj][\w-]+)$/);if(!m)return false;
@@ -315,5 +341,5 @@ window.renderBear=function(){
   const had=d&&unpack(d.cur);size();ready=true;if(!had&&!/^#bear=/.test(location.hash))template(1,50);
   listSaves();fit();new ResizeObserver(()=>{size();draw()}).observe(cv);if(document.fonts)document.fonts.ready.then(draw)}
  else size();
- members();panel();draw();link()};
+ members();panel();draw();prep();link()};
 })();
