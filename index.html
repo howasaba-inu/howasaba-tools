@@ -583,18 +583,22 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 <style>
 .ld-top{position:sticky;top:64px;z-index:5;margin-top:16px}@media(max-width:600px){.ld-top{padding:12px 16px;border-radius:20px}.ld-n{font-size:24px}#ldDet{display:none}}.ld-top .meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 8px}.ld-top .meter i{display:block;height:100%}
 .ld-n{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.ld-n small{font-size:14px;font-weight:400;color:var(--sub)}#ldLeft{font-weight:700;margin:4px 0 0}
-#ldHint{margin:6px 0 0;padding-left:1.2em;font-size:14px;line-height:1.8}
+.ld-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.ld-2 label{font-size:13px;color:var(--sub);min-width:0}.ld-2 .fld{margin-top:4px;width:100%}#ldPlan table{width:100%;border-collapse:collapse;font-size:14px}#ldPlan h4{margin:16px 0 4px;font-size:15px}#ldPlan td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}#ldPlan td+td{text-align:right;white-space:nowrap;padding-left:10px;font-variant-numeric:tabular-nums}#ldPlan p{margin:12px 0 0;font-size:14px}#ldPlan p.ok{font-weight:700}.ld-m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;margin-top:8px}.ld-m button{border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font-size:18px}.ld-rk{font-weight:700;margin:14px 0 0}#ldList{margin:6px 0 0;padding-left:1.8em;font-size:14px;line-height:1.9;overflow-wrap:anywhere}#ldList .me{font-weight:700}#ldHint{margin:6px 0 0;padding-left:1.2em;font-size:14px;line-height:1.8}
 .ld-p{padding:16px 18px}.ld-p summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-height:32px}.ld-p summary small{color:var(--sub);font-size:13px}.ld-p summary small.on{color:#c62f3b;font-weight:700}.ld-p summary output{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
 .ld-r{display:grid;grid-template-columns:minmax(0,1fr) 130px 3em;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);margin-top:6px}.ld-r span small{display:block;color:var(--sub);font-size:12px}.ld-r i{font-style:normal;font-size:13px;color:var(--sub)}.ld-r .fld{text-align:right}.ld-r .fld:disabled{opacity:.45}
 </style>
 <section class="view" id="v-lord"><div class="wrap">
   <h2>領主カードの計画</h2>
-  <p class="lead">冬夜の領主で4,000万ポイントをためると、永久カードが必ずもらえるﾖ。どの日に何をどれだけ使うかを入れて、とどくか先に確かめてﾈ。</p>
-  <section class="box ld-top"><div class="ld-n"><span id="ldAll">0</span> <small>/ 40,000,000</small></div><div class="meter"><i id="ldBar"></i></div><p class="note" id="ldDet"></p><p id="ldLeft" aria-live="polite"></p></section>
-  <section class="box"><h3>今のポイント</h3><p class="note">ゲーム内の総ランキングに出ている、自分の合計ポイントを入れてﾈ。</p><input class="fld" id="ldNow" type="text" inputmode="numeric" placeholder="0" aria-label="今のポイント" style="margin-top:10px">
+  <p class="lead">冬夜の領主で4,000万ポイントをためると、永久カードが必ずもらえるﾖ。持っている物を入れるとおすすめの計画が出るから、とどくか先に確かめてﾈ。</p>
+  <section class="box ld-top"><div class="ld-n"><span id="ldAll">0</span> <small>/ <span id="ldGo">40,000,000</span></small></div><div class="meter"><i id="ldBar"></i></div><p class="note" id="ldDet"></p><p id="ldLeft" aria-live="polite"></p></section>
+  <section class="box"><h3>今のポイントと目標</h3><div class="ld-2"><label>今のポイント<input class="fld" id="ldNow" type="text" inputmode="numeric" placeholder="0"></label><label>目標のポイント<input class="fld" id="ldGoal" type="text" inputmode="numeric" placeholder="40,000,000"></label></div><p class="note" style="margin-top:10px">今のポイントは、ゲーム内の総ランキングに出ている自分の合計を入れてﾈ。目標は空のままなら4,000万（永久カード）ﾅﾘ。</p></section>
+  <section class="box"><h3>おすすめ計画</h3><p class="note">これから使ってもいい数だけ入れてﾈ。目標にとどくまで、使いやすい物から順に、使う日を決めるﾖ。</p><div id="ldHave"></div>
+    <div id="ldPlan" aria-live="polite"></div><div class="bar" id="ldPb"><button type="button" class="pill" id="ldPut">この計画を下の計算に入れる</button></div><p class="note" id="ldPm" role="status"></p>
     <div id="ldHb"><p class="note" style="margin-top:14px">足りないぶんを1種類だけでうめるなら、どれか1つでこのくらい：</p><ul id="ldHint"></ul></div></section>
+  <h3 style="margin:24px 0 6px">自分で計算する</h3>
   <p class="note" style="margin-bottom:12px">下に「これから使う数」を入れるﾖ。今日もう使ったぶんは、上の合計に入っているから入れないでﾈ。</p>
   <div id="ldPh"></div>
+  <section class="box" style="margin-top:20px"><h3>みんなのポイント</h3><p class="note">ライバルや同盟の人の名前とポイントを入れると、今の順位と、計画どおり進んだときの順位がわかるﾖ。自動では更新されないから、ときどき直してﾈ。</p><div id="ldMem"></div><div class="bar"><button type="button" class="pill ghost" id="ldAdd">人を追加</button></div><p id="ldRank" class="ld-rk"></p><ol id="ldList"></ol></section>
   <div class="bar"><button type="button" class="pill ghost" id="ldClear">入力をぜんぶ消す</button></div>
   <p class="note" style="margin:12px 0 60px">※ポイントと日程は、2026年12月25日にゲーム内の画面で確認したものﾀﾞﾖｫ。切り替わりは日本時間の朝9時。ダイヤで買う加速は対象外で、兵士の昇格は、訓練ポイントの差のぶんが入るﾖ。入力はこの端末にだけ保存される。個人が作った非公式のツールで、公式の提供・承認・監修を受けたものではないﾅﾘ。</p>
 </div></section>
