@@ -59,41 +59,60 @@ const order=()=>SLOT.map((s,n)=>n).filter(n=>n).sort((a,b)=>SLOT[b][0]+SLOT[b][1
 const ORD=order();
 /* 色のついた枠の見え方：[番号, 色, 相手か, 仮か] */
 const look=(n,pre)=>{if(pre&&pre.has(n))return typeof tool==="number"?[A[tool].c,A[tool].e]:null;const a=A[C.get(n)];return a?[a.c,a.e]:N.has(n)||B.has(n)?["#dfe6f5",0]:null};
-/* お城と砲台の絵。とがった塔と炎の光の、夜の要塞。g：描く先, 原点は足もとのまん中, 長さの単位は zoom（枠の半分の幅）。光は左から */
-const LINE="#10172e",STEEL="#7f93c9",STEEL2="#4d5f98",STEEL3="#2f3c6b",ROOF="#c4e4ff",ROOF2="#5d86d8",ROOF3="#2c478f",GOLD="#ffd166",FIRE="#ff7a2f",FIRE2="#ffe08a",ROCK="#59658f",ROCK2="#39436b";
+/* お城と砲台の絵（自作）。まるい石の砦に、金の骨組みと太陽。ツヤは出さず、面ごとに色を変えて塗る。
+   g：描く先, 原点は足もとの円のまん中, 長さの単位は zoom（枠の半分の幅）。光は左上から */
+const LINE="#2b2636",STONE="#b3a3a2",STONE2="#a39492",STEEL="#6b6e8b",DARK="#3d3b52",GOLD="#bd8240",GOLD2="#e0ad62",GOLD3="#74482a",LAVA="#7c2420",LAVA2="#c4452a",EMBER="#f2932f",EMBER2="#ffd27a",EL=.6; // EL：円のつぶれ具合
 const ART2={
  pg(g,q,f,st){g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(f){g.fillStyle=f;g.fill()}if(st)g.stroke()},
- glow(g,x,y,r,a){if(g.flat)return;const c=g.createRadialGradient(x,y,0,x,y,r);c.addColorStop(0,`rgba(255,170,80,${a})`);c.addColorStop(1,"rgba(255,110,40,0)");g.fillStyle=c;g.fillRect(x-r,y-r,r*2,r*2)},
- /* 細い窓 */
- slit(g,x,y,w,h){this.glow(g,x,y-h/2,h*1.1,.55);this.pg(g,[[x-w/2,y],[x-w/2,y-h*.7],[x,y-h],[x+w/2,y-h*.7],[x+w/2,y]],FIRE2);},
- /* 塔の胴：左・正面・右の3つの面 */
- body(g,x,y,w,h){const t=w*.44,b=w*.52,Y=y-h;this.pg(g,[[x-b,y],[x-t,Y],[x-t*.35,Y],[x-b*.35,y]],STEEL);this.pg(g,[[x-b*.35,y],[x-t*.35,Y],[x+t*.4,Y],[x+b*.4,y]],STEEL2);this.pg(g,[[x+b*.4,y],[x+t*.4,Y],[x+t,Y],[x+b,y]],STEEL3);this.pg(g,[[x-b,y],[x-t,Y],[x+t,Y],[x+b,y]],0,1)},
- /* 胴の上の張り出しと、のこぎり形のふち */
- crown(g,x,y,w,n){const r=w*.62,h=w*.2,m=w*.16;this.pg(g,[[x-w*.44,y],[x-r,y-h],[x+r,y-h],[x+w*.44,y]],STEEL3,1);const q=[[x-r,y-h]],s=r*2/(n*2-1);for(let i=0;i<n*2-1;i++){const X=x-r+s*i,Y=y-h-(i%2?m*.4:m*1.3);q.push([X,Y],[X+s,Y])}q.push([x+r,y-h]);this.pg(g,q,STEEL,1);g.fillStyle=GOLD;g.fillRect(x-r,y-h-.02,r*2,.055)},
- /* とがった屋根 */
- roof(g,x,y,w,h){const r=w*.6,k=w*.12;this.pg(g,[[x-r,y+k*.2],[x-r*.42,y-h*.38],[x,y-h],[x-r*.25,y+k]],ROOF);this.pg(g,[[x-r*.25,y+k],[x,y-h],[x+r*.38,y+k*.9]],ROOF2);this.pg(g,[[x+r*.38,y+k*.9],[x,y-h],[x+r*.42,y-h*.38],[x+r,y+k*.2]],ROOF3);
-  this.pg(g,[[x-r,y+k*.2],[x-r*.42,y-h*.38],[x,y-h],[x+r*.42,y-h*.38],[x+r,y+k*.2],[x+r*.38,y+k*.9],[x-r*.25,y+k]],0,1);this.pg(g,[[x-.045,y-h+.12],[x,y-h-.24],[x+.045,y-h+.12]],GOLD)},
- spire(g,x,y,w,h,r){this.body(g,x,y,w,h);this.crown(g,x,y-h,w,3);this.roof(g,x,y-h-w*.3,w*1.02,r);this.slit(g,x-w*.02,y-h*.45,w*.17,Math.min(.42,h*.34))},
- wall(g,x0,x1,y,h){const n=Math.round((x1-x0)/.17)|1,s=(x1-x0)/n,q=[[x0,y],[x0,y-h]];for(let i=0;i<n;i++)q.push([x0+s*i,y-h-(i%2?0:.12)],[x0+s*(i+1),y-h-(i%2?0:.12)]);q.push([x1,y-h],[x1,y]);this.pg(g,q,STEEL2,1);g.fillStyle=STEEL3;g.fillRect(x0,y-h*.4,x1-x0,h*.4)},
- sun(g,x,y,r){this.glow(g,x,y,r*2.6,.5);const q=[];for(let i=0;i<24;i++){const a=i*Math.PI/12,R=i%2?r*.92:i%4?r*1.35:r*1.75;q.push([x+Math.sin(a)*R,y-Math.cos(a)*R])}this.pg(g,q,GOLD,1);g.beginPath();g.arc(x,y,r*.68,0,7);g.fillStyle=FIRE;g.fill();g.beginPath();g.arc(x,y,r*.36,0,7);g.fillStyle=FIRE2;g.fill()},
- castle(g){this.glow(g,0,-1.1,3.5,.6);
-  this.pg(g,[[-2.75,.02],[-2.35,-.36],[2.35,-.36],[2.75,.02],[1.9,.52],[.7,.78],[-.8,.78],[-2,.5]],ROCK,1);this.pg(g,[[-2.75,.02],[-1.5,.2],[0,.3],[1.5,.2],[2.75,.02],[1.9,.52],[.7,.78],[-.8,.78],[-2,.5]],ROCK2);
-  g.save();const lw=g.lineWidth;g.strokeStyle=FIRE;g.lineWidth=lw*1.1;[[[-1.9,.26],[-1.55,.38],[-1.3,.34],[-1.05,.52]],[[1.95,.24],[1.6,.36],[1.35,.32],[1.1,.54]]].forEach(l=>{g.beginPath();l.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()});g.restore();
-  this.spire(g,-.72,-.4,.5,2.1,.85);this.spire(g,.72,-.4,.5,2.1,.85);
-  this.wall(g,-1.95,1.95,.08,.85);this.spire(g,-1.32,.06,.56,1.4,.92);this.spire(g,1.32,.06,.56,1.4,.92);this.spire(g,-2.05,.12,.52,.88,.72);this.spire(g,2.05,.12,.52,.88,.72);
-  this.body(g,0,.2,1.28,2.05);this.crown(g,0,-1.85,1.28,5);this.roof(g,0,-2.2,.92,1.32);
-  this.sun(g,0,-1.28,.27);this.glow(g,0,-.2,.8,.45);
-  this.pg(g,[[-.4,.24],[-.4,-.42],[0,-.8],[.4,-.42],[.4,.24]],GOLD,1);this.pg(g,[[-.3,.24],[-.3,-.38],[0,-.66],[.3,-.38],[.3,.24]],FIRE);this.pg(g,[[-.15,.24],[-.15,-.2],[0,-.4],[.15,-.2],[.15,.24]],FIRE2);
-  this.pg(g,[[-.42,.24],[.42,.24],[.62,.6],[-.62,.6]],STEEL,1);g.fillStyle=STEEL2;g.fillRect(-.5,.36,1,.05);g.fillRect(-.56,.48,1.12,.05)},
- turret(g){this.glow(g,0,-.92,.9,.95);this.pg(g,[[-.82,.04],[-.5,-.2],[.5,-.2],[.82,.04],[.4,.32],[-.4,.32]],ROCK,1);this.pg(g,[[-.82,.04],[0,.12],[.82,.04],[.4,.32],[-.4,.32]],ROCK2);
-  this.body(g,0,.12,.74,.68);this.crown(g,0,-.54,.74,3);this.slit(g,0,-.08,.13,.32);
-  this.pg(g,[[-.2,-.72],[-.23,-.92],[-.1,-1.02],[-.04,-1.3],[.1,-1.1],[.22,-.94],[.18,-.72]],FIRE,1);this.pg(g,[[-.09,-.72],[-.1,-.88],[.01,-1.04],[.1,-.88],[.08,-.72]],FIRE2)}};
-const at0=(x,y,k)=>{cx.save();cx.translate(x,y);cx.scale(zoom,zoom);cx.lineWidth=.05;cx.strokeStyle=LINE;cx.lineJoin=cx.lineCap="round";ART2[k](cx);cx.restore()};
-function castle(){const z=zoom,o=P(0,0);poly(quad(-IN,-IN,IN*2),"#2b3358","#ff7b6b",Math.max(1,z*.07));{const g=cx.createRadialGradient(o[0],o[1],z*.4,o[0],o[1],z*4.6);g.addColorStop(0,"rgba(255,140,60,.5)");g.addColorStop(1,"rgba(255,110,40,0)");poly(quad(-IN,-IN,IN*2),g)}
- cx.strokeStyle="rgba(220,230,255,.16)";cx.lineWidth=.8;cx.beginPath();for(let i=1-IN;i<IN;i++){cx.moveTo(...P(i,-IN));cx.lineTo(...P(i,IN));cx.moveTo(...P(-IN,i));cx.lineTo(...P(IN,i))}cx.stroke();
- cutes((x,y,k)=>at0(x,y,k))}
+ el(g,x,y,r,f,st){g.beginPath();g.ellipse(x,y,r,r*EL,0,0,7);if(f){g.fillStyle=f;g.fill()}if(st)g.stroke()},
+ /* まるい壁。t=0 が右、π が左。左ほど明るい */
+ wall(g,x,y,r,r2,h,c,n){for(let i=0;i<n;i++){const t=Math.PI*i/n,u=Math.PI*(i+1)/n+.01,k=.56+.5*(i/(n-1))+(i%3===1?.035:i%3?-.03:0);this.pg(g,[[x+Math.cos(t)*r,y+Math.sin(t)*r*EL],[x+Math.cos(u)*r,y+Math.sin(u)*r*EL],[x+Math.cos(u)*r2,y-h+Math.sin(u)*r2*EL],[x+Math.cos(t)*r2,y-h+Math.sin(t)*r2*EL]],shade(c,k))}
+  g.beginPath();g.moveTo(x+r2,y-h);g.lineTo(x+r,y);g.ellipse(x,y,r,r*EL,0,0,Math.PI);g.lineTo(x-r2,y-h);g.stroke()},
+ /* 壁の上の、鉄のふち */
+ band(g,x,y,r,w,c){this.el(g,x,y+w*.5,r,shade(c,.62),1);this.el(g,x,y,r,c,1);g.save();g.globalAlpha*=.35;g.beginPath();g.ellipse(x,y,r-w*.3,(r-w*.3)*EL,0,Math.PI*.8,Math.PI*1.45);g.strokeStyle="#c9c7dc";g.lineWidth*=1.6;g.stroke();g.restore()},
+ /* ふちに立つ石のでっぱり */
+ tooth(g,x,y,w,h){this.pg(g,[[x-w*.5,y],[x-w*.42,y-h],[x+w*.12,y-h*1.12],[x+w*.14,y+w*.12]],shade(STEEL,1.1));this.pg(g,[[x+w*.14,y+w*.12],[x+w*.12,y-h*1.12],[x+w*.46,y-h*.96],[x+w*.5,y]],shade(STEEL,.68));this.pg(g,[[x-w*.5,y],[x-w*.42,y-h],[x+w*.12,y-h*1.12],[x+w*.46,y-h*.96],[x+w*.5,y],[x+w*.14,y+w*.12]],0,1);this.pg(g,[[x-w*.42,y-h],[x+w*.02,y-h*1.3],[x+w*.46,y-h*.96],[x+w*.12,y-h*1.0]],shade(STEEL,1.35),1)},
+ teeth(g,x,y,r,n,w,h,front){for(let i=0;i<n;i++){const t=2*Math.PI*(i+.5)/n,s=Math.sin(t);if(front?s>=-.01:s<-.01)this.tooth(g,x+Math.cos(t)*r,y+s*r*EL,w,h)}},
+ /* 金の梁 */
+ beam(g,q,w){const go=(c,k,d)=>{g.beginPath();g.moveTo(q[0][0]+d,q[0][1]);q.length>2?g.quadraticCurveTo(q[1][0]+d,q[1][1],q[2][0]+d,q[2][1]):g.lineTo(q[1][0]+d,q[1][1]);g.strokeStyle=c;g.lineWidth=k;g.stroke()};g.save();g.lineCap="butt";const l=g.lineWidth;go(LINE,w+l*1.8,0);go(GOLD3,w,0);go(GOLD,w*.68,-w*.14);go(GOLD2,w*.2,-w*.28);g.restore()},
+ /* 火皿の柱 */
+ lamp(g,x,y,h){const w=.36;this.pg(g,[[x-w*.62,y+.03],[x-w*.4,y-h*.82],[x+w*.05,y-h*.8],[x+w*.05,y+.12]],GOLD);this.pg(g,[[x+w*.05,y+.12],[x+w*.05,y-h*.8],[x+w*.4,y-h*.82],[x+w*.62,y+.03]],GOLD3);this.pg(g,[[x-w*.62,y+.03],[x-w*.4,y-h*.82],[x+w*.4,y-h*.82],[x+w*.62,y+.03],[x+w*.05,y+.12]],0,1);this.pg(g,[[x-w*.5,y-h*.42],[x+w*.05,y-h*.37],[x+w*.05,y-h*.26],[x-w*.54,y-h*.32]],GOLD2);
+  this.pg(g,[[x-w*.42,y-h*.8],[x-w*.68,y-h],[x+w*.68,y-h],[x+w*.42,y-h*.8]],shade(GOLD,.85),1);this.el(g,x,y-h,w*.7,GOLD2,1);this.el(g,x,y-h,w*.5,LAVA2);this.el(g,x-w*.04,y-h+.01,w*.32,EMBER)},
+ castle(g){
+  for(const[r,a]of g.flat?[[2.95,1]]:[[3.15,.25],[2.98,.3],[2.8,.35]]){g.save();g.globalAlpha=a;this.el(g,0,.12,r,"#2c2938");g.restore()}
+  /* いちばん外の壁と、中の溶岩 */
+  this.wall(g,0,.2,2.52,2.42,.46,STONE,18);this.band(g,0,-.26,2.46,.13,STEEL);this.el(g,0,-.24,2.18,DARK,1);g.save();g.beginPath();g.ellipse(0,-.24,2.18,2.18*EL,0,0,7);g.clip();this.el(g,0,-.08,2.16,LAVA);
+  [[1.75,.05,.42],[1.35,.62,.4],[.5,.98,.34],[-.7,.92,.38],[-1.62,.36,.36],[-1.86,-.2,.26],[1.92,-.42,.26]].forEach(q=>{g.beginPath();g.ellipse(q[0],q[1],q[2],q[2]*.34,q[0]*-.45,0,7);g.fillStyle=LAVA2;g.fill();g.beginPath();g.ellipse(q[0]-.04,q[1]+.01,q[2]*.55,q[2]*.13,q[0]*-.45,0,7);g.fillStyle=EMBER;g.fill()});g.restore();
+  this.teeth(g,0,-.26,2.34,12,.34,.26,false);[[-1.72,-.86],[1.72,-.86]].forEach(q=>this.lamp(g,q[0],q[1]+.1,.92));
+  /* 二段目と三段目 */
+  this.wall(g,0,-.02,1.78,1.7,.42,STONE,14);this.band(g,0,-.44,1.74,.11,STEEL);this.el(g,0,-.43,1.5,shade(STEEL,.78));this.wall(g,0,-.42,1.36,1.28,.34,STONE2,12);this.band(g,0,-.76,1.32,.1,STEEL);this.el(g,0,-.75,1.1,DARK);
+  /* まん中の塔 */
+  this.beam(g,[[-1.62,-1.42],[-.7,-1.72]],.14);this.beam(g,[[1.62,-1.42],[.7,-1.72]],.14);
+  this.wall(g,0,-.72,.92,.84,.52,STONE2,10);this.band(g,0,-1.24,.88,.08,STEEL);this.wall(g,0,-1.24,.82,.7,.42,STONE,10);this.band(g,0,-1.66,.74,.08,STEEL);
+  [[-.52,-.5],[-.18,-.36],[.18,-.36],[.52,-.5]].forEach(q=>[[0,.22],[.47,.18]].forEach(v=>{const y=q[1]-v[0]-.26,x=q[0]*(1-v[0]*.25);this.pg(g,[[x-.065,y],[x-.065,y-v[1]],[x+.065,y-v[1]],[x+.065,y]],DARK);this.pg(g,[[x-.035,y],[x-.035,y-v[1]*.6],[x+.035,y-v[1]*.6],[x+.035,y]],EMBER)}));
+  {const p=()=>{g.beginPath();g.moveTo(-.68,-1.64);g.bezierCurveTo(-.66,-2.12,-.34,-2.36,0,-2.4);g.bezierCurveTo(.34,-2.36,.66,-2.12,.68,-1.64);g.ellipse(0,-1.64,.68,.68*EL,0,0,Math.PI)};p();g.fillStyle=shade(STEEL,1.12);g.fill();g.save();g.clip();g.fillStyle=shade(STEEL,.78);g.beginPath();g.ellipse(.62,-1.8,.5,.95,.15,0,7);g.fill();g.restore();p();g.stroke()}
+  [[-1.12,-.92],[-.66,-.42],[0,-.2],[.66,-.42],[1.12,-.92]].forEach(q=>this.beam(g,[[q[0]*.2,-2.38],[q[0]*.92,-1.95],[q[0],q[1]]],.13));
+  g.beginPath();g.ellipse(0,-.72,1.1,1.1*EL,0,.12,Math.PI-.12);g.save();g.lineWidth=.12;g.strokeStyle=GOLD3;g.stroke();g.lineWidth=.07;g.strokeStyle=GOLD;g.stroke();g.restore();
+  /* 太陽 */
+  {const y=-2.62,q=[];for(let i=0;i<10;i++){const t=i*Math.PI/5,o=(d,r)=>q.push([Math.sin(t+d)*r,y-Math.cos(t+d)*r*.86]);o(-.26,.33);o(-.06,.46);o(.12,i%2?.58:.7);o(.16,.45);o(.26,.33)}this.pg(g,q.map(p=>[p[0]+.03,p[1]+.05]),GOLD3,1);this.pg(g,q,GOLD,1);[[.3,GOLD2],[.21,LAVA2],[.15,EMBER],[.07,EMBER2]].forEach(e=>{g.beginPath();g.ellipse(0,y,e[0],e[0]*.86,0,0,7);g.fillStyle=e[1];g.fill()})}
+  this.teeth(g,0,-.26,2.36,12,.36,.28,true);[[-1.5,.82],[1.5,.82]].forEach(q=>this.lamp(g,q[0],q[1],.98))},
+ /* 砲台：まるい台と大砲。d は筒の向き（1 右上, -1 左上, 0 まっすぐ上） */
+ gun(g,d){for(const[r,a]of g.flat?[[.86,1]]:[[.98,.25],[.86,.4]]){g.save();g.globalAlpha=a;this.el(g,0,.08,r,"#2c2938");g.restore()}
+  this.wall(g,0,.1,.74,.68,.28,STONE,10);this.band(g,0,-.18,.71,.08,STEEL);this.el(g,0,-.17,.54,DARK);this.teeth(g,0,-.18,.66,g.flat?5:8,.19,.14,false);
+  const c=g.flat?"#6a6a8c":"#565672",ax=d*.86,ay=d?-.52:-1,L=.78,nx=-ay,ny=ax,x0=-ax*.24,y0=-.34-ay*.1,x1=x0+ax*L,y1=y0+ay*L;
+  this.pg(g,[[-.36,-.12],[-.24,-.5],[.24,-.5],[.36,-.12],[0,.02]],shade(c,.72),1);
+  const br=(k0,k1,w0,w1,f)=>{const m=(k,w)=>[x0+(x1-x0)*k+nx*w,y0+(y1-y0)*k+ny*w];this.pg(g,[m(k0,-w0),m(k1,-w1),m(k1,w1),m(k0,w0)],f,1)},up=d>=0?-1:1;
+  br(-.12,.95,g.flat?.23:.2,g.flat?.19:.145,c);{const m=(k,w)=>[x0+(x1-x0)*k+nx*w*up,y0+(y1-y0)*k+ny*w*up];this.pg(g,[m(0,.17),m(.95,.12),m(.95,.05),m(0,.07)],shade(c,1.45))}br(.12,.24,.215,.21,GOLD);br(.88,1.02,.185,.185,shade(c,1.2));
+  this.pg(g,[[-.4,-.08],[-.3,-.42],[-.14,-.42],[-.08,-.02]],shade(STEEL,1.05),1);this.pg(g,[[.4,-.08],[.3,-.42],[.14,-.42],[.08,-.02]],shade(STEEL,.72),1);
+  if(!g.flat)this.teeth(g,0,-.18,.67,8,.2,.15,true);this.pg(g,[[-.06,.44],[-.06,.3],[.06,.3],[.06,.44]],EMBER)},
+ gunR(g){this.gun(g,1)},gunL(g){this.gun(g,-1)},gunU(g){this.gun(g,0)}};
+const at0=(x,y,k)=>{cx.save();cx.translate(x,y);cx.scale(zoom,zoom);cx.lineWidth=.036;cx.strokeStyle=LINE;cx.lineJoin=cx.lineCap="round";ART2[k](cx);cx.restore()};
+function castle(){const z=zoom;poly(quad(-IN,-IN,IN*2),"#5d5975","#e8695c",Math.max(1,z*.07));
+ /* 地面のまだら */
+ [[-1.9,.9,.5],[1.7,-2.2,.42],[2.2,.7,.38],[-.9,2.1,.46],[-2.3,-1.3,.44],[.4,-2.5,.36]].forEach(q=>{const p=P(q[0],q[1]);cx.beginPath();cx.ellipse(p[0],p[1],z*q[2]*1.5,z*q[2]*.6,.12,0,7);cx.fillStyle="rgba(128,122,152,.4)";cx.fill()});
+ eachArt((x,y,k)=>at0(x,y,k))}
 /* 奥から順に：北、城、西、東、南 */
-function cutes(f){const t=TUR().map(q=>P(q[0],q[1])),o=P(0,0);f(...t[0],"turret");f(o[0],o[1]+zoom*.95,"castle");[3,1,2].forEach(i=>f(...t[i],"turret"))}
+function eachArt(f){const t=TUR().map(q=>P(q[0],q[1])),o=P(0,0);f(...t[0],"gunU");f(o[0],o[1]+zoom*.36,"castle");f(...t[3],"gunR");f(...t[1],"gunL");f(...t[2],"gunU")}
 /* 地球儀と、そのバフ範囲 */
 const gsize=()=>pix?zoom*1.5:zoom*1.3;
 function globe(x,y,l){const w=gsize(),s=cx.imageSmoothingEnabled;cx.imageSmoothingEnabled=false;cx.drawImage(globeArt(l),x-w/2,y-w*.72,w,w);cx.imageSmoothingEnabled=s;const f=Math.max(8,zoom*.42);tag(l,x+w*.42,y+w*.1,f)}
@@ -114,16 +133,18 @@ function paint(w,h){const pre=drag&&drag.paint?new Set(rect()):null;
  names();
  if(show.al&&!seek)A.forEach((a,k)=>{const n=heart(k);if(!n||!a.n)return;const[i,j]=SLOT[n],m=P(i+.5,j+.5),f=Math.max(11,zoom*.78),F=pix?PF:TEXT,t=(a.e?"⚔ ":"")+a.n;cx.font=`${pix?400:700} ${f}px ${F}`;const W1=cx.measureText(t).width+f*1.1,y=m[1]-h0;
   cx.beginPath();pix?cx.rect(m[0]-W1/2,y-f*.8,W1,f*1.6):cx.roundRect(m[0]-W1/2,y-f*.8,W1,f*1.6,f*.8);cx.fillStyle=a.e?"rgba(122,24,32,.93)":"rgba(22,30,58,.92)";cx.fill();cx.strokeStyle=a.c;cx.lineWidth=Math.max(1.5,f*.13);cx.stroke();cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(t,m[0],y+f*.05)})}
-function names(){const z=zoom;TUR().forEach(t=>{const p=P(t[0],t[1]);tag(t[2],p[0],p[1]+z*.42,z*.56)});const p=P(0,0);tag(_t("太陽城"),p[0],p[1]+z*2.02,z*.7)}
+function names(){const z=zoom;TUR().forEach(t=>{const p=P(t[0],t[1]);tag(t[2],p[0],p[1]+z*.42,z*.56)});const p=P(0,0);tag(_t("太陽城"),p[0],p[1]+z*2.1,z*.62)}
 /* 同盟名を出す枠：いちばん大きなかたまりの、まん中に近い枠。となりの枠とも離れるように城の外がわ寄り */
 function heart(k){const L=new Set([...C].filter(e=>e[1]===k).map(e=>e[0]));let best=[];while(L.size){const q=[L.values().next().value],g=[];L.delete(q[0]);while(q.length){const n=q.pop(),[i,j]=SLOT[n];g.push(n);[[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{const m=NUM.get((i+d[0])+","+(j+d[1]));if(m&&L.delete(m))q.push(m)})}if(g.length>best.length)best=g}
  if(!best.length)return 0;const c=[0,1].map(d=>best.reduce((s,n)=>s+SLOT[n][d],0)/best.length);return best.reduce((b,n)=>{const d=Math.hypot(SLOT[n][0]-c[0],SLOT[n][1]-c[1]);return d<b[1]?[n,d]:b},[0,1e9])[0]}
-function nice(w,h,pre){const g=cx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#55608c");g.addColorStop(1,"#7f8db8");cx.fillStyle=g;cx.fillRect(0,0,w,h);
+function nice(w,h,pre){const g=cx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#5f5c7a");g.addColorStop(1,"#716e8c");cx.fillStyle=g;cx.fillRect(0,0,w,h);
+ /* 雪のまだら */
+ for(let k=0;k<46;k++){const a=((k*37)%97)/97*30-15,b=((k*61)%89)/89*30-15,p=P(a,b),r=zoom*(.5+(k*29%17)/14);cx.beginPath();cx.ellipse(p[0],p[1],r*1.5,r*.55,(k%5-2)*.12,0,7);cx.fillStyle=k%3?"rgba(150,146,178,.22)":"rgba(52,48,70,.16)";cx.fill()}
  cx.strokeStyle="rgba(225,235,255,.2)";cx.lineWidth=.8;cx.beginPath();for(let i=-LIM;i<=LIM;i++){cx.moveTo(...P(i,-LIM));cx.lineTo(...P(i,LIM));cx.moveTo(...P(-LIM,i));cx.lineTo(...P(LIM,i))}cx.stroke();
- if(show.red){poly(redP(),"rgba(190,40,60,.4)");cx.strokeStyle="rgba(255,120,110,.42)";cx.beginPath();for(let i=-RED;i<=RED;i++){cx.moveTo(...P(i,-RED));cx.lineTo(...P(i,RED));cx.moveTo(...P(-RED,i));cx.lineTo(...P(RED,i))}cx.stroke()}
+ if(show.red){poly(redP(),"rgba(140,42,52,.42)");cx.strokeStyle="rgba(255,120,110,.42)";cx.beginPath();for(let i=-RED;i<=RED;i++){cx.moveTo(...P(i,-RED));cx.lineTo(...P(i,RED));cx.moveTo(...P(-RED,i));cx.lineTo(...P(RED,i))}cx.stroke()}
  const one=n=>{const l=look(n,pre),[i,j]=SLOT[n],on=n===sel||(seek&&seek.has(n));if(!l){if(on)poly(quad(i,j,1),"rgba(255,255,255,.25)","#fff",Math.max(2,zoom*.1));return}
   cx.globalAlpha=pre&&pre.has(n)?.8:seek&&!on?.3:1;const h0=H0(),Q=quad(i+.03,j+.03,.94),T=Q.map(p=>[p[0],p[1]-h0]),c=l[0];poly([Q[3],Q[0],T[0],T[3]],shade(c,.66));poly([Q[0],Q[1],T[1],T[0]],shade(c,.54));
-  const g=cx.createLinearGradient(T[3][0],T[2][1],T[1][0],T[0][1]);g.addColorStop(0,shade(c,1.12));g.addColorStop(1,shade(c,.92));poly(T,g,"rgba(255,255,255,.7)",Math.max(.6,zoom*.035));
+  poly(T,shade(c,.9),"rgba(38,34,56,.42)",Math.max(.6,zoom*.035));poly([T[3],T[2],mid(T)],shade(c,.96));
   if(l[1]){cx.save();cx.beginPath();T.forEach((p,k)=>k?cx.lineTo(...p):cx.moveTo(...p));cx.clip();cx.strokeStyle="rgba(120,16,28,.2)";cx.lineWidth=zoom*.13;cx.beginPath();for(let k=-2;k<=2;k++){const m=mid(T);cx.moveTo(m[0]+k*zoom*.4-zoom,m[1]+zoom);cx.lineTo(m[0]+k*zoom*.4+zoom,m[1]-zoom)}cx.stroke();cx.restore()}
   if(on)poly(T,null,"#16213f",Math.max(2.2,zoom*.11));cx.globalAlpha=1};
  const back=ORD.filter(n=>SLOT[n][0]+SLOT[n][1]>=-1);back.forEach(one);castle();ORD.slice(back.length).forEach(one);
@@ -137,16 +158,15 @@ function pfill(Q,c){cx.fillStyle=c;const Y=Q.map(p=>p[1]),a=Math.max(0,Math.ceil
 function pline(p,q,c){cx.fillStyle=c;const x=Math.round(p[0]),y=Math.round(p[1]),dx=Math.round(q[0])-x,dy=Math.round(q[1])-y,n=Math.max(Math.abs(dx),Math.abs(dy))||1;for(let i=0;i<=n;i++)cx.fillRect(x+Math.round(dx*i/n),y+Math.round(dy*i/n),1,1)}
 const pring=(Q,c)=>Q.forEach((p,i)=>pline(p,Q[(i+1)%4],c));
 /* ドット絵のお城：同じ絵を小さく描いて、決まった色だけにそろえる */
-const DOTS={},PALS=[LINE,STEEL,STEEL2,STEEL3,ROOF,ROOF2,ROOF3,GOLD,FIRE,FIRE2,ROCK,ROCK2].map(rgb);
+const DOTS={},PALS=[LINE,"#d0c0ba",STONE,"#8d7f85","#665b6a",STEEL,"#9a9cb8","#4c4d66",DARK,"#2c2938",GOLD,GOLD2,GOLD3,LAVA,LAVA2,EMBER,EMBER2].map(rgb);
 function dots(k){if(DOTS[k])return DOTS[k];const S=72,m=8,b=document.createElement("canvas"),g=b.getContext("2d",{willReadFrequently:true}),c=document.createElement("canvas"),o=c.getContext("2d");b.width=b.height=S*m;c.width=c.height=S;
- g.scale(m,m);g.translate(36,54);g.scale(Z0,Z0);g.lineWidth=.07;g.flat=true;g.strokeStyle=LINE;g.lineJoin=g.lineCap="round";ART2[k](g);const a=g.getImageData(0,0,S*m,S*m).data;
+ g.scale(m,m);g.translate(36,46);g.scale(Z0,Z0);g.lineWidth=.05;g.flat=true;g.strokeStyle=LINE;g.lineJoin=g.lineCap="round";ART2[k](g);const a=g.getImageData(0,0,S*m,S*m).data;
  /* 1ドットぶんの中で、いちばん多い色を使う。線は細いので、少なめでも線にする */
  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=PALS.map(()=>0);let on=0;for(let v=1;v<m;v+=2)for(let u=1;u<m;u+=2){const i=((y*m+v)*S*m+x*m+u)*4;if(a[i+3]<128)continue;on++;let q=0,e=1e9;PALS.forEach((p,j)=>{const d=(a[i]-p[0])**2+(a[i+1]-p[1])**2+(a[i+2]-p[2])**2;if(d<e){e=d;q=j}});n[q]++}
   if(on>=8){const j=n[0]>=7?0:n.indexOf(Math.max(...n.slice(1)),1);o.fillStyle=`rgb(${PALS[j].join()})`;o.fillRect(x,y,1,1)}}
  return DOTS[k]=c}
-function pcastle(){const Q=quad(-IN,-IN,IN*2);pfill(Q,"#2b3358");for(let i=-IN;i<IN;i++)for(let j=-IN;j<IN;j++)if((i+j)&1)pfill(quad(i,j,1),"#343e69");pring(Q,"#ff7b6b");
- {const o=P(0,0);for(let y=-42;y<=42;y+=2)for(let x=-60;x<=60;x+=2){const d=Math.hypot(x/60,y/42);if(d<1&&Math.abs(x)/70+Math.abs(y)/52<.95&&(d<.62||((x+y)&3)===0))dot(Math.round(o[0])+x+((y>>1)&1),Math.round(o[1])+y,d<.62?"#8a5148":"#6b4654")}}
- cutes((x,y,k)=>cx.drawImage(dots(k),Math.round(x)-36,Math.round(y)-54))}
+function pcastle(){const Q=quad(-IN,-IN,IN*2);pfill(Q,"#5d5975");for(let i=-IN;i<IN;i++)for(let j=-IN;j<IN;j++)if((i+j)&1)pfill(quad(i,j,1),"#65617f");pring(Q,"#ff7b6b");
+ eachArt((x,y,k)=>cx.drawImage(dots(k),Math.round(x)-36,Math.round(y)-46))}
 function pixPaint(w,h,pre){const K=[cx,zoom,px,py],q=zoom/Z0,ox=Math.round(px/q),oy=Math.round(py/q);off.width=Math.ceil(w/q)+3;off.height=Math.ceil(h/q)+3;cx=oc;zoom=Z0;px=ox+1;py=oy+1;
  cx.fillStyle="#6c7aa8";cx.fillRect(0,0,off.width,off.height);
  const tile=(i,j)=>{const r=show.red&&Math.max(i,j,-1-i,-1-j)<RED,c=(i+j)&1;return r?(c?"#a5506a":"#99465f"):(c?"#7e8cba":"#7583b1")};
