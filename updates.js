@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-25","new","記事一覧に「王国移民 完全ガイド」、画像アルバムに早見表10枚を追加","Added the State Transfer guide to the article list, and 10 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/naa70dbbc4a6f"],
 ["2026-12-25","new","記事一覧に「ギフトコード最新一覧」、画像アルバムに早見表6枚を追加","Added the latest gift codes article to the list, and 6 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/n2fe858f3f5ba"],
 ["2026-12-25","up","「攻略まとめ＆ロードマップ」の記事をリライト。画像アルバムの早見表も7枚に差し替え","Rewrote the strategy roadmap article and replaced its album images (7 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/ne975644bc177"],
 ["2026-12-25","new","画像アルバムと記事一覧に「同盟ガイド」を追加（早見表10枚）","Added the alliance guide to the album and article list (10 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/n75db9d6dcfc1"],
