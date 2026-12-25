@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-25","up","「王城まわりの配置」に、王城までの近さを追加。近い枠の順位と、行軍の秒数の目安が見られるﾖ","Sunfire Castle layout: see which slots are closest to the castle, with some measured march times","#castle"],
 ["2026-12-25","new","「王城まわりの配置」を追加。同盟と相手鯖の範囲をぬり分けて、メンバーの場所や地球儀のバフ範囲も見られるﾖ","New tool: Sunfire Castle layout. Paint which area belongs to each alliance or the enemy state, assign members and see Frost Sphere ranges","#castle"],
 ["2026-12-25","up","「熊罠の配置」に地球儀を追加。レベルごとのバフ範囲がマップで見られるﾖ。ドット絵の見た目にも切り替えられるﾅﾘ","Bear Trap layout: added the Frost Sphere with its domain range by level, plus a pixel art view","#bear"],
 ["2026-12-25","new","冬夜の領主で4,000万ポイントをめざす「領主カードの計画」を追加","New tool: plan your way to 40,000,000 points for the Chief Card in the Christmas event","#lord"],

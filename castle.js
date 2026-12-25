@@ -22,7 +22,7 @@ const SIDE={ne:(a,b)=>a>=Math.abs(b)&&a!==-b,se:(a,b)=>-b>=Math.abs(a)&&a!==b,sw
 
 /* ---------- 状態 ---------- */
 let A=DEFA(),C=new Map(),N=new Map(),B=new Map(); // 同盟, 番号→同盟, 番号→名前, 番号→地球儀のレベル
-let tool="hand",sel=0,seek=null,pix=false,lastL=5,show={red:true,al:true,nm:true,no:true,gl:true};
+let tool="hand",sel=0,seek=null,pix=false,lastL=5,show={red:true,al:true,nm:true,no:true,gl:true,near:false};
 let zoom=20,px=0,py=0,W=0,H=0,ready=false,raf=0,drag=null,undo=[],redo=[],saves=[];
 let TILT=.707;
 const pack=()=>({v:1,a:A.map(a=>[a.n,a.c,a.e]),s:SLOT.map((_,n)=>n).filter(n=>n&&(C.has(n)||N.has(n)||B.has(n))).map(n=>{const a=C.has(n)?C.get(n):-1;return B.has(n)?[n,a,N.get(n)||"",B.get(n)]:N.has(n)?[n,a,N.get(n)]:[n,a]})});
@@ -42,6 +42,10 @@ const buffed=n=>Math.max(0,...[...B.keys()].filter(g=>inG(g,n)).map(g=>B.get(g))
 /* ゲームの座標（どのサーバーでも同じ）。建物の座標は、いちばん手前（南）のマス。太陽城は6×6マスで (597, 597)、
    砲台は2×2マスで、北 (604, 604)・東 (604, 594)・南 (594, 594)・西 (594, 604)。2026-12-25にゲーム内の画面で確認 */
 const MID=600,xy=n=>SLOT[n].map(v=>MID+v*2);
+/* 太陽城までの近さ。太陽城のまん中と枠のまん中の直線距離（マス）で、同じ距離は同じ順位 */
+const dist=n=>Math.hypot(SLOT[n][0]*2+1,SLOT[n][1]*2+1),DS=[...new Set(SLOT.map((_,n)=>n&&dist(n).toFixed(3)))].slice(1).map(Number).sort((a,b)=>a-b),near=n=>DS.indexOf(+dist(n).toFixed(3))+1;
+/* 太陽城までの行軍を実際に測った秒数（ペットなし）。枠 "i,j" → 秒。左半分の8枠だけ。測った人の行軍速度での値 */
+const SEC=new Map([["1,3",39],["0,3",40],["-1,3",40],["-2,3",43],["-4,1",43],["-4,0",36],["-4,-1",36],["-4,-2",39]].map(([k,s])=>[NUM.get(k),s])),NEARC=["#ffd34d","#7fe0c3","#8fb8f7"];
 
 /* ---------- 投影 ---------- */
 const P=(a,b)=>[px+(a-b)*zoom,py-(a+b)*zoom*TILT];
@@ -131,7 +135,9 @@ function paint(w,h){const pre=drag&&drag.paint?new Set(rect()):null;
  const h0=H0();
  if(!pix)zones().forEach(n=>{const Q=zone(n);poly(Q,"rgba(255,226,92,.13)","#1d2a52",Math.max(3,zoom*.2));poly(Q,null,"#ffe25c",Math.max(1.6,zoom*.1))});
  ORD.forEach(n=>{const[i,j]=SLOT[n],l=look(n,pre),m=P(i+.5,j+.5),y=m[1]-(l?h0:0),nm=show.nm&&N.get(n),dim=seek&&!seek.has(n);cx.globalAlpha=dim?.3:1;
-  if(B.has(n)){globe(m[0],y,B.get(n));if(nm)tag(nm,m[0],y+zoom*.62,Math.max(7,zoom*.38))}else if(nm)word(nm,m[0],y,l?"#1c2136":"#fff");else if(show.no&&(l||ring(n)<=RED-IN)){const f=zoom*.44;if(f>4.5){cx.font=`${pix?400:500} ${f}px ${pix?PF:TEXT}`;cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle=l?"rgba(28,33,54,.62)":"rgba(255,255,255,.72)";cx.fillText(n,m[0],y)}}});cx.globalAlpha=1;
+  if(B.has(n)){globe(m[0],y,B.get(n));if(nm)tag(nm,m[0],y+zoom*.62,Math.max(7,zoom*.38))}else if(nm)word(nm,m[0],y,l?"#1c2136":"#fff");else if(show.no&&!(show.near&&near(n)<=3)&&(l||ring(n)<=RED-IN)){const f=zoom*.44;if(f>4.5){cx.font=`${pix?400:500} ${f}px ${pix?PF:TEXT}`;cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle=l?"rgba(28,33,54,.62)":"rgba(255,255,255,.72)";cx.fillText(n,m[0],y)}}
+  if(show.near&&near(n)<=3){const k=near(n),c=NEARC[k-1],s=SEC.get(n),has=nm||B.has(n),f=Math.max(7,zoom*(has?.36:.46));poly(quad(i+.08,j+.08,.84).map(p=>[p[0],p[1]-(l?h0:0)]),l||has?null:c+"66",c,Math.max(1.5,zoom*.1));
+   const r=_t("{0}位",k),yy=has?y-zoom*.42:y;if(s&&!has){tag(r,m[0],yy-zoom*.2,f*.72);tag(_t("{0}秒",s),m[0],yy+zoom*.17,f*.86)}else tag(s?_t("{0}秒",s):r,m[0],yy,f)}});cx.globalAlpha=1;
  names();
  if(show.al&&!seek)A.forEach((a,k)=>{const n=heart(k);if(!n||!a.n)return;const[i,j]=SLOT[n],m=P(i+.5,j+.5),f=Math.max(11,zoom*.78),F=pix?PF:TEXT,t=(a.e?"⚔ ":"")+a.n;cx.font=`${pix?400:700} ${f}px ${F}`;const W1=cx.measureText(t).width+f*1.1,y=m[1]-h0;
   cx.beginPath();pix?cx.rect(m[0]-W1/2,y-f*.8,W1,f*1.6):cx.roundRect(m[0]-W1/2,y-f*.8,W1,f*1.6,f*.8);cx.fillStyle=a.e?"rgba(122,24,32,.93)":"rgba(22,30,58,.92)";cx.fill();cx.strokeStyle=a.c;cx.lineWidth=Math.max(1.5,f*.13);cx.stroke();cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(t,m[0],y+f*.05)})}
@@ -234,12 +240,13 @@ function allies(){const b=$("csAl");b.textContent="";A.forEach((a,i)=>{
  $("csAdd").disabled=A.length>=MAXA;opts($("csQa"));opts($("csBa"))}
 function panel(){const c=C.size;$("csStat").textContent=_t("ぬった枠 {0}・名前 {1}",c,N.size)+(B.size?"・"+_t("地球儀")+" "+B.size:"");$("csUndo").disabled=!undo.length;$("csRedo").disabled=!redo.length;
  $("csNor").setAttribute("aria-pressed",!pix);$("csPix").setAttribute("aria-pressed",pix);
- [["csRed","red"],["csSa","al"],["csSn","nm"],["csSo","no"],["csSg","gl"]].forEach(([i,k])=>$(i).checked=show[k]);
+ [["csRed","red"],["csSa","al"],["csSn","nm"],["csSo","no"],["csSg","gl"],["csNr","near"]].forEach(([i,k])=>$(i).checked=show[k]);
  $("csSel").hidden=!sel;$("csNone").hidden=!!sel;
  if(sel){const q=xy(sel);$("csSelT").textContent=_t("{0}番",sel);$("csInfo").textContent=(ring(sel)<=RED-IN?_t("レッドゾーンの{0}周目",ring(sel)):_t("レッドゾーンの外"))+" ／ X:"+q[0]+" Y:"+q[1];opts($("csSelA"),_t("どこでもない"));$("csSelA").value=C.has(sel)?C.get(sel):-1;if(document.activeElement!==$("csName"))$("csName").value=N.get(sel)||"";
   const l=B.get(sel),b=buffed(sel),I=[];if(l){const w=reach(sel)*2+1;I.push(_t("バフ範囲 {0}×{0}枠（{1}×{1}マス）",w,w*2),_t("範囲に入っている同じ同盟の枠 {0}",SLOT.filter((_,n)=>n&&inG(sel,n)).length))}
   if(b)I.push(_t("地球儀Lv{0}のバフが届いている：防衛+{1}%・訓練+{2}%・採集+{3}%",b,GL[b].d,GL[b].t,GL[b].g));$("csGn").textContent=I.join(" ／ ");
   document.querySelectorAll("#csGl button").forEach((e,i)=>e.setAttribute("aria-pressed",i===(l||0)))}
+ if(sel)$("csNear").textContent=_t("王城までの近さ {0}位（直線で{1}マス）",near(sel),dist(sel).toFixed(1))+(SEC.has(sel)?" ／ "+_t("実測 {0}秒（ペットなし）",SEC.get(sel)):"");
  document.querySelectorAll("#csGt button").forEach((e,i)=>e.setAttribute("aria-pressed",i+1===(sel&&B.get(sel)||lastL)));
  members()}
 const norm=t=>t.normalize("NFKC").toLowerCase().replace(/\s/g,"");
@@ -255,6 +262,7 @@ $("csName").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)e.
 $("csSelA").onchange=e=>{if(!sel)return;mark();const v=+e.target.value;v<0?C.delete(sel):C.set(sel,v);changed();allies()};
 for(let l=0;l<=6;l++)$("csGl").append(el("button",{type:"button",textContent:l||_t("なし"),onclick:()=>setL(l)}));
 GL.forEach((g,l)=>{if(g)$("csGt").append(el("tr",{},el("th",{},el("button",{type:"button",textContent:l,onclick:()=>setL(l)})),...[(g.r+1)+"×"+(g.r+1),g.n,"+"+g.d+"%","+"+g.t+"%","+"+g.g+"%"].map(t=>el("td",{textContent:t}))))});
+for(let k=1;k<=3;k++){const L=SLOT.map((_,n)=>n).filter(n=>n&&near(n)===k);$("csNt").append(el("tr",{},el("th",{textContent:_t("{0}位",k)}),el("td",{textContent:_t("{0}マス",DS[k-1].toFixed(1))}),el("td",{},...L.map(n=>el("button",{type:"button",className:"cs-n",textContent:n+(SEC.has(n)?" ("+_t("{0}秒",SEC.get(n))+")":""),onclick:()=>go(n)})))))}
 $("csAdd").onclick=()=>{mark();const u=new Set(A.map(a=>a.c));A.push({n:_t("同盟{0}",String.fromCharCode(64+A.length)),c:PAL.find(c=>!u.has(c))||PAL[0],e:0});tool=A.length-1;changed(true)};
 $("csQ").onclick=()=>{const[lo,hi]=$("csQr").value.split("-").map(Number),f=SIDE[$("csQs").value],L=ORD.filter(n=>ring(n)>=lo&&ring(n)<=hi&&f(SLOT[n][0]+.5,SLOT[n][1]+.5));put(L,+$("csQa").value);msg(_t("{0}枠ぬったﾖ。「戻す」で前に戻れるﾈ",L.length))};
 $("csFill").onclick=()=>{const L=$("csNames").value.split(/[\n\t]+/).map(s=>s.trim().slice(0,20)).filter(Boolean);if(!L.length){msg(_t("名前を1行に1人ずつ入れてﾈ"));return}
@@ -262,7 +270,7 @@ $("csFill").onclick=()=>{const L=$("csNames").value.split(/[\n\t]+/).map(s=>s.tr
  msg(L.length>m?_t("{0}人入れたﾖ。枠が{1}つ足りないﾈ",m,L.length-m):_t("{0}人入れたﾖ",m))};
 $("csUnname").onclick=()=>{mark();N.clear();changed();msg(_t("名前を消したﾖ。「戻す」で元に戻せるﾈ"))};
 $("csClear").onclick=()=>{mark();C.clear();N.clear();B.clear();sel=0;changed(true);msg(_t("ぜんぶ消したﾖ。「戻す」で元に戻せるﾈ"))};
-[["csRed","red"],["csSa","al"],["csSn","nm"],["csSo","no"],["csSg","gl"]].forEach(([i,k])=>$(i).onchange=e=>{show[k]=e.target.checked;store();draw()});
+[["csRed","red"],["csSa","al"],["csSn","nm"],["csSo","no"],["csSg","gl"],["csNr","near"]].forEach(([i,k])=>$(i).onchange=e=>{show[k]=e.target.checked;store();draw()});
 /* 座標を入れると、そのマスをふくむ枠を選んで光らせる */
 ["csX","csY"].forEach(id=>$(id).addEventListener("input",()=>{const v=["csX","csY"].map(k=>$(k).value),full=v.every(x=>/^\d{3,4}$/.test(x)),n=full?numAt(v.map(x=>Math.floor((x-MID)/2))):0;
  $("csXyNo").hidden=!full||!!n;seek=null;sel=n;if(n)go(n);else{panel();draw()}}));
@@ -302,7 +310,7 @@ async function link(){const m=location.hash.match(/^#castle=([zj][\w-]+)$/);if(!
  const old=C.size||N.size||B.size?pack():null;try{if(!unpack(await dec(m[1])))throw 0;if(old&&JSON.stringify(old)!==snap())keepAs(_t("リンクを開く前の配置"),old);undo=[];redo=[];changed(true);refit();msg(_t("共有された配置を開いたﾖ"))}catch(e){msg(_t("このリンクは読めなかったﾖ"))}}
 window.renderCastle=function(){
  if(!ready){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  if(d){if(Array.isArray(d.saves))saves=d.saves.filter(s=>s&&typeof s.n==="string"&&s.d);if(d.show)Object.keys(show).forEach(k=>show[k]=d.show[k]!==false);if(d.pix)setPix(true);unpack(d.cur)}
+  if(d){if(Array.isArray(d.saves))saves=d.saves.filter(s=>s&&typeof s.n==="string"&&s.d);if(d.show)Object.keys(show).forEach(k=>show[k]=k==="near"?d.show[k]===true:d.show[k]!==false);if(d.pix)setPix(true);unpack(d.cur)}
   size();ready=true;listSaves();allies();tools();refit();new ResizeObserver(()=>{size();draw()}).observe(cv);if(document.fonts){document.fonts.ready.then(draw);document.fonts.addEventListener("loadingdone",draw)}}
  else size();
  panel();draw();prep();link()};
