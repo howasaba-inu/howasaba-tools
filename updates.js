@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-25","new","記事一覧に「ギフトコード最新一覧」、画像アルバムに早見表6枚を追加","Added the latest gift codes article to the list, and 6 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/n2fe858f3f5ba"],
 ["2026-12-25","up","「攻略まとめ＆ロードマップ」の記事をリライト。画像アルバムの早見表も7枚に差し替え","Rewrote the strategy roadmap article and replaced its album images (7 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/ne975644bc177"],
 ["2026-12-25","new","画像アルバムと記事一覧に「同盟ガイド」を追加（早見表10枚）","Added the alliance guide to the album and article list (10 cheat sheets, in Japanese)","https://note.com/howasaba_inu/n/n75db9d6dcfc1"],
 ["2026-12-25","up","「王城まわりの配置」に、王城までの近さを追加。近い枠の順位と、行軍の秒数の目安が見られるﾖ","Sunfire Castle layout: see which slots are closest to the castle, with some measured march times","#castle"],
