@@ -44,8 +44,9 @@ const buffed=n=>Math.max(0,...[...B.keys()].filter(g=>inG(g,n)).map(g=>B.get(g))
 const MID=600,xy=n=>SLOT[n].map(v=>MID+v*2);
 /* 太陽城までの近さ。太陽城のまん中と枠のまん中の直線距離（マス）で、同じ距離は同じ順位 */
 const dist=n=>Math.hypot(SLOT[n][0]*2+1,SLOT[n][1]*2+1),DS=[...new Set(SLOT.map((_,n)=>n&&dist(n).toFixed(3)))].slice(1).map(Number).sort((a,b)=>a-b),near=n=>DS.indexOf(+dist(n).toFixed(3))+1;
-/* 太陽城までの行軍を実際に測った秒数（ペットなし）。枠 "i,j" → 秒。左半分の8枠だけ。測った人の行軍速度での値 */
-const SEC=new Map([["1,3",39],["0,3",40],["-1,3",40],["-2,3",43],["-4,1",43],["-4,0",36],["-4,-1",36],["-4,-2",39]].map(([k,s])=>[NUM.get(k),s])),NEARC=["#ffd34d","#7fe0c3","#8fb8f7"];
+/* 近さの順位 → 太陽城までの行軍を測った秒数（ペットなし・8枠ぶん）の幅。36→39秒と40→43秒の2組とも、直線距離の比（7.07 : 7.62）と合う。
+   同じ距離で36秒と40秒に分かれるのは、測ったときの行軍速度の差とみて、枠ごとの差としては出さない */
+const SEC=[null,[36,40],[39,43]],NEARC=["#ffd34d","#7fe0c3","#8fb8f7"];
 
 /* ---------- 投影 ---------- */
 const P=(a,b)=>[px+(a-b)*zoom,py-(a+b)*zoom*TILT];
@@ -136,8 +137,8 @@ function paint(w,h){const pre=drag&&drag.paint?new Set(rect()):null;
  if(!pix)zones().forEach(n=>{const Q=zone(n);poly(Q,"rgba(255,226,92,.13)","#1d2a52",Math.max(3,zoom*.2));poly(Q,null,"#ffe25c",Math.max(1.6,zoom*.1))});
  ORD.forEach(n=>{const[i,j]=SLOT[n],l=look(n,pre),m=P(i+.5,j+.5),y=m[1]-(l?h0:0),nm=show.nm&&N.get(n),dim=seek&&!seek.has(n);cx.globalAlpha=dim?.3:1;
   if(B.has(n)){globe(m[0],y,B.get(n));if(nm)tag(nm,m[0],y+zoom*.62,Math.max(7,zoom*.38))}else if(nm)word(nm,m[0],y,l?"#1c2136":"#fff");else if(show.no&&!(show.near&&near(n)<=3)&&(l||ring(n)<=RED-IN)){const f=zoom*.44;if(f>4.5){cx.font=`${pix?400:500} ${f}px ${pix?PF:TEXT}`;cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle=l?"rgba(28,33,54,.62)":"rgba(255,255,255,.72)";cx.fillText(n,m[0],y)}}
-  if(show.near&&near(n)<=3){const k=near(n),c=NEARC[k-1],s=SEC.get(n),has=nm||B.has(n),f=Math.max(7,zoom*(has?.36:.46));poly(quad(i+.08,j+.08,.84).map(p=>[p[0],p[1]-(l?h0:0)]),l||has?null:c+"66",c,Math.max(1.5,zoom*.1));
-   const r=_t("{0}位",k),yy=has?y-zoom*.42:y;if(s&&!has){tag(r,m[0],yy-zoom*.2,f*.72);tag(_t("{0}秒",s),m[0],yy+zoom*.17,f*.86)}else tag(s?_t("{0}秒",s):r,m[0],yy,f)}});cx.globalAlpha=1;
+  if(show.near&&near(n)<=3){const k=near(n),c=NEARC[k-1],has=nm||B.has(n),f=Math.max(7,zoom*(has?.36:.46));poly(quad(i+.08,j+.08,.84).map(p=>[p[0],p[1]-(l?h0:0)]),l||has?null:c+"66",c,Math.max(1.5,zoom*.1));
+   tag(_t("{0}位",k),m[0],has?y-zoom*.42:y,f)}});cx.globalAlpha=1;
  names();
  if(show.al&&!seek)A.forEach((a,k)=>{const n=heart(k);if(!n||!a.n)return;const[i,j]=SLOT[n],m=P(i+.5,j+.5),f=Math.max(11,zoom*.78),F=pix?PF:TEXT,t=(a.e?"⚔ ":"")+a.n;cx.font=`${pix?400:700} ${f}px ${F}`;const W1=cx.measureText(t).width+f*1.1,y=m[1]-h0;
   cx.beginPath();pix?cx.rect(m[0]-W1/2,y-f*.8,W1,f*1.6):cx.roundRect(m[0]-W1/2,y-f*.8,W1,f*1.6,f*.8);cx.fillStyle=a.e?"rgba(122,24,32,.93)":"rgba(22,30,58,.92)";cx.fill();cx.strokeStyle=a.c;cx.lineWidth=Math.max(1.5,f*.13);cx.stroke();cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(t,m[0],y+f*.05)})}
@@ -246,7 +247,7 @@ function panel(){const c=C.size;$("csStat").textContent=_t("ぬった枠 {0}・�
   const l=B.get(sel),b=buffed(sel),I=[];if(l){const w=reach(sel)*2+1;I.push(_t("バフ範囲 {0}×{0}枠（{1}×{1}マス）",w,w*2),_t("範囲に入っている同じ同盟の枠 {0}",SLOT.filter((_,n)=>n&&inG(sel,n)).length))}
   if(b)I.push(_t("地球儀Lv{0}のバフが届いている：防衛+{1}%・訓練+{2}%・採集+{3}%",b,GL[b].d,GL[b].t,GL[b].g));$("csGn").textContent=I.join(" ／ ");
   document.querySelectorAll("#csGl button").forEach((e,i)=>e.setAttribute("aria-pressed",i===(l||0)))}
- if(sel)$("csNear").textContent=_t("王城までの近さ {0}位（直線で{1}マス）",near(sel),dist(sel).toFixed(1))+(SEC.has(sel)?" ／ "+_t("実測 {0}秒（ペットなし）",SEC.get(sel)):"");
+ if(sel)$("csNear").textContent=_t("王城までの近さ {0}位（直線で{1}マス）",near(sel),dist(sel).toFixed(1))+(SEC[near(sel)]?" ／ "+_t("行軍 {0}〜{1}秒（ペットなし）",...SEC[near(sel)]):"");
  document.querySelectorAll("#csGt button").forEach((e,i)=>e.setAttribute("aria-pressed",i+1===(sel&&B.get(sel)||lastL)));
  members()}
 const norm=t=>t.normalize("NFKC").toLowerCase().replace(/\s/g,"");
@@ -262,7 +263,7 @@ $("csName").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)e.
 $("csSelA").onchange=e=>{if(!sel)return;mark();const v=+e.target.value;v<0?C.delete(sel):C.set(sel,v);changed();allies()};
 for(let l=0;l<=6;l++)$("csGl").append(el("button",{type:"button",textContent:l||_t("なし"),onclick:()=>setL(l)}));
 GL.forEach((g,l)=>{if(g)$("csGt").append(el("tr",{},el("th",{},el("button",{type:"button",textContent:l,onclick:()=>setL(l)})),...[(g.r+1)+"×"+(g.r+1),g.n,"+"+g.d+"%","+"+g.t+"%","+"+g.g+"%"].map(t=>el("td",{textContent:t}))))});
-for(let k=1;k<=3;k++){const L=SLOT.map((_,n)=>n).filter(n=>n&&near(n)===k);$("csNt").append(el("tr",{},el("th",{textContent:_t("{0}位",k)}),el("td",{textContent:_t("{0}マス",DS[k-1].toFixed(1))}),el("td",{},...L.map(n=>el("button",{type:"button",className:"cs-n",textContent:n+(SEC.has(n)?" ("+_t("{0}秒",SEC.get(n))+")":""),onclick:()=>go(n)})))))}
+for(let k=1;k<=3;k++){const L=SLOT.map((_,n)=>n).filter(n=>n&&near(n)===k);$("csNt").append(el("tr",{},el("th",{textContent:_t("{0}位",k)}),el("td",{textContent:_t("{0}マス",DS[k-1].toFixed(1))}),el("td",{textContent:SEC[k]?_t("{0}〜{1}秒",...SEC[k]):"-"}),el("td",{},...L.map(n=>el("button",{type:"button",className:"cs-n",textContent:n,onclick:()=>go(n)})))))}
 $("csAdd").onclick=()=>{mark();const u=new Set(A.map(a=>a.c));A.push({n:_t("同盟{0}",String.fromCharCode(64+A.length)),c:PAL.find(c=>!u.has(c))||PAL[0],e:0});tool=A.length-1;changed(true)};
 $("csQ").onclick=()=>{const[lo,hi]=$("csQr").value.split("-").map(Number),f=SIDE[$("csQs").value],L=ORD.filter(n=>ring(n)>=lo&&ring(n)<=hi&&f(SLOT[n][0]+.5,SLOT[n][1]+.5));put(L,+$("csQa").value);msg(_t("{0}枠ぬったﾖ。「戻す」で前に戻れるﾈ",L.length))};
 $("csFill").onclick=()=>{const L=$("csNames").value.split(/[\n\t]+/).map(s=>s.trim().slice(0,20)).filter(Boolean);if(!L.length){msg(_t("名前を1行に1人ずつ入れてﾈ"));return}
