@@ -21,16 +21,16 @@ const ring=n=>{const[i,j]=SLOT[n];return Math.max(i,j,-1-i,-1-j)-IN+1};
 const SIDE={ne:(a,b)=>a>=Math.abs(b)&&a!==-b,se:(a,b)=>-b>=Math.abs(a)&&a!==b,sw:(a,b)=>-a>=Math.abs(b)&&a!==-b,nw:(a,b)=>b>=Math.abs(a)&&a!==b,n:(a,b)=>a+b>=0,s:(a,b)=>a+b<0,e:(a,b)=>a-b>=0,w:(a,b)=>a-b<0,all:()=>true};
 
 /* ---------- 状態 ---------- */
-let A=DEFA(),C=new Map(),N=new Map(),B=new Map(),G=null;  // 同盟, 番号→同盟, 番号→名前, 番号→地球儀のレベル, 1番の座標
+let A=DEFA(),C=new Map(),N=new Map(),B=new Map(); // 同盟, 番号→同盟, 番号→名前, 番号→地球儀のレベル
 let tool="hand",sel=0,seek=null,pix=false,lastL=5,show={red:true,al:true,nm:true,no:true,gl:true};
 let zoom=20,px=0,py=0,W=0,H=0,ready=false,raf=0,drag=null,undo=[],redo=[],saves=[];
 let TILT=.707;
-const pack=()=>({v:1,a:A.map(a=>[a.n,a.c,a.e]),s:SLOT.map((_,n)=>n).filter(n=>n&&(C.has(n)||N.has(n)||B.has(n))).map(n=>{const a=C.has(n)?C.get(n):-1;return B.has(n)?[n,a,N.get(n)||"",B.get(n)]:N.has(n)?[n,a,N.get(n)]:[n,a]}),g:G});
+const pack=()=>({v:1,a:A.map(a=>[a.n,a.c,a.e]),s:SLOT.map((_,n)=>n).filter(n=>n&&(C.has(n)||N.has(n)||B.has(n))).map(n=>{const a=C.has(n)?C.get(n):-1;return B.has(n)?[n,a,N.get(n)||"",B.get(n)]:N.has(n)?[n,a,N.get(n)]:[n,a]})});
 /* 共有リンクは他人が作ったものかもしれないので、形を確かめてから入れる */
 function unpack(d){if(!d||!Array.isArray(d.a)||!Array.isArray(d.s)||!d.a.length)return false;
  A=d.a.slice(0,MAXA).map(a=>({n:String(a&&a[0]||"").slice(0,12),c:/^#[0-9a-f]{6}$/i.test(a&&a[1])?a[1]:PAL[0],e:a&&a[2]?1:0}));C=new Map();N=new Map();B=new Map();
  d.s.slice(0,SLOT.length).forEach(s=>{if(!Array.isArray(s)||!SLOT[s[0]])return;if(A[s[1]])C.set(s[0],s[1]);if(typeof s[2]==="string"&&s[2].trim())N.set(s[0],s[2].slice(0,20));if(GL[s[3]])B.set(s[0],s[3])});
- G=Array.isArray(d.g)&&d.g.length===2&&d.g.every(Number.isInteger)?[d.g[0],d.g[1]]:null;sel=0;seek=null;if(typeof tool==="number"&&!A[tool])tool="hand";return true}
+ sel=0;seek=null;if(typeof tool==="number"&&!A[tool])tool="hand";return true}
 const snap=()=>JSON.stringify(pack());
 function store(){if(!ready)return;prep();try{localStorage.setItem(KEY,JSON.stringify({cur:pack(),saves,pix,show}))}catch(e){msg(_t("この端末に保存できなかったﾖ"))}}
 function mark(){const s=snap();if(undo[undo.length-1]!==s)undo.push(s);if(undo.length>80)undo.shift();redo=[]}
@@ -39,7 +39,9 @@ function changed(all){store();if(all){allies();tools()}panel();draw()}
 /* 地球儀のバフ。範囲は都市から r マスまでなので、枠なら r/2 こぶん。届くのは同じ同盟の枠だけ */
 const reach=n=>GL[B.get(n)].r/2,inG=(g,n)=>g!==n&&Math.max(Math.abs(SLOT[g][0]-SLOT[n][0]),Math.abs(SLOT[g][1]-SLOT[n][1]))<=reach(g)&&C.get(g)===C.get(n);
 const buffed=n=>Math.max(0,...[...B.keys()].filter(g=>inG(g,n)).map(g=>B.get(g)));
-const xy=n=>G?[G[0]+(SLOT[n][0]-SLOT[1][0])*2,G[1]+(SLOT[n][1]-SLOT[1][1])*2]:null;
+/* ゲームの座標（どのサーバーでも同じ）。建物の座標は、いちばん手前（南）のマス。太陽城は6×6マスで (597, 597)、
+   砲台は2×2マスで、北 (604, 604)・東 (604, 594)・南 (594, 594)・西 (594, 604)。2026-12-25にゲーム内の画面で確認 */
+const MID=600,xy=n=>SLOT[n].map(v=>MID+v*2);
 
 /* ---------- 投影 ---------- */
 const P=(a,b)=>[px+(a-b)*zoom,py-(a+b)*zoom*TILT];
@@ -234,16 +236,18 @@ function panel(){const c=C.size;$("csStat").textContent=_t("ぬった枠 {0}・�
  $("csNor").setAttribute("aria-pressed",!pix);$("csPix").setAttribute("aria-pressed",pix);
  [["csRed","red"],["csSa","al"],["csSn","nm"],["csSo","no"],["csSg","gl"]].forEach(([i,k])=>$(i).checked=show[k]);
  $("csSel").hidden=!sel;$("csNone").hidden=!!sel;
- if(sel){const q=xy(sel);$("csSelT").textContent=_t("{0}番",sel);$("csInfo").textContent=(ring(sel)<=RED-IN?_t("レッドゾーンの{0}周目",ring(sel)):_t("レッドゾーンの外"))+(q?" ／ X:"+q[0]+" Y:"+q[1]:"");opts($("csSelA"),_t("どこでもない"));$("csSelA").value=C.has(sel)?C.get(sel):-1;if(document.activeElement!==$("csName"))$("csName").value=N.get(sel)||"";
+ if(sel){const q=xy(sel);$("csSelT").textContent=_t("{0}番",sel);$("csInfo").textContent=(ring(sel)<=RED-IN?_t("レッドゾーンの{0}周目",ring(sel)):_t("レッドゾーンの外"))+" ／ X:"+q[0]+" Y:"+q[1];opts($("csSelA"),_t("どこでもない"));$("csSelA").value=C.has(sel)?C.get(sel):-1;if(document.activeElement!==$("csName"))$("csName").value=N.get(sel)||"";
   const l=B.get(sel),b=buffed(sel),I=[];if(l){const w=reach(sel)*2+1;I.push(_t("バフ範囲 {0}×{0}枠（{1}×{1}マス）",w,w*2),_t("範囲に入っている同じ同盟の枠 {0}",SLOT.filter((_,n)=>n&&inG(sel,n)).length))}
   if(b)I.push(_t("地球儀Lv{0}のバフが届いている：防衛+{1}%・訓練+{2}%・採集+{3}%",b,GL[b].d,GL[b].t,GL[b].g));$("csGn").textContent=I.join(" ／ ");
   document.querySelectorAll("#csGl button").forEach((e,i)=>e.setAttribute("aria-pressed",i===(l||0)))}
  document.querySelectorAll("#csGt button").forEach((e,i)=>e.setAttribute("aria-pressed",i+1===(sel&&B.get(sel)||lastL)));
- ["csX","csY"].forEach((id,i)=>{if(document.activeElement!==$(id))$(id).value=G?G[i]:""});members()}
+ members()}
 const norm=t=>t.normalize("NFKC").toLowerCase().replace(/\s/g,"");
 const calm=matchMedia("(prefers-reduced-motion:reduce)");
+/* その枠を光らせて、画面のまん中に出す */
+function go(n){seek=new Set([n]);sel=n;zoom=Math.max(zoom,Math.min(34,W/14));const[x,y]=SLOT[n];px=py=0;const m=P(x+.5,y+.5);px=W/2-m[0];py=(H-34)/2-m[1];panel();draw()}
 function members(){const q=norm($("csFind").value),L=[...N.keys()].sort((a,b)=>a-b),M=q?L.filter(n=>norm(N.get(n)).includes(q)):L,b=$("csMem");b.textContent="";$("csWho").hidden=!L.length;
- M.forEach(n=>{const a=A[C.get(n)],i=el("i");i.style.background=a?a.c:"#dfe6f5";b.append(el("button",{type:"button",onclick:()=>{seek=new Set([n]);sel=n;zoom=Math.max(zoom,Math.min(34,W/14));const[x,y]=SLOT[n];px=py=0;const m=P(x+.5,y+.5);px=W/2-m[0];py=(H-34)/2-m[1];panel();draw();const r=cv.getBoundingClientRect();if(r.top<60||r.top>innerHeight*.6)window.scrollBy({top:r.top-90,behavior:calm.matches?"auto":"smooth"})}},i,n+" "+N.get(n)))});
+ M.forEach(n=>{const a=A[C.get(n)],i=el("i");i.style.background=a?a.c:"#dfe6f5";b.append(el("button",{type:"button",onclick:()=>{go(n);const r=cv.getBoundingClientRect();if(r.top<60||r.top>innerHeight*.6)window.scrollBy({top:r.top-90,behavior:calm.matches?"auto":"smooth"})}},i,n+" "+N.get(n)))});
  $("csNo").hidden=!!M.length;return M}
 $("csFind").addEventListener("input",e=>{seek=null;const M=members();if(e.target.value.trim()){seek=new Set(M);sel=0;panel();refit()}draw()});
 $("csName").addEventListener("focus",mark);$("csName").addEventListener("input",e=>{if(!sel)return;const v=e.target.value.slice(0,20);v.trim()?N.set(sel,v):N.delete(sel);store();members();draw()});
@@ -259,12 +263,14 @@ $("csFill").onclick=()=>{const L=$("csNames").value.split(/[\n\t]+/).map(s=>s.tr
 $("csUnname").onclick=()=>{mark();N.clear();changed();msg(_t("名前を消したﾖ。「戻す」で元に戻せるﾈ"))};
 $("csClear").onclick=()=>{mark();C.clear();N.clear();B.clear();sel=0;changed(true);msg(_t("ぜんぶ消したﾖ。「戻す」で元に戻せるﾈ"))};
 [["csRed","red"],["csSa","al"],["csSn","nm"],["csSo","no"],["csSg","gl"]].forEach(([i,k])=>$(i).onchange=e=>{show[k]=e.target.checked;store();draw()});
-["csX","csY"].forEach(id=>$(id).addEventListener("input",()=>{const x=$("csX").value,y=$("csY").value;G=x!==""&&y!==""&&Number.isInteger(+x)&&Number.isInteger(+y)?[+x,+y]:null;changed()}));
+/* 座標を入れると、そのマスをふくむ枠を選んで光らせる */
+["csX","csY"].forEach(id=>$(id).addEventListener("input",()=>{const v=["csX","csY"].map(k=>$(k).value),full=v.every(x=>/^\d{3,4}$/.test(x)),n=full?numAt(v.map(x=>Math.floor((x-MID)/2))):0;
+ $("csXyNo").hidden=!full||!!n;seek=null;sel=n;if(n)go(n);else{panel();draw()}}));
 $("csUndo").onclick=()=>step(undo,redo);$("csRedo").onclick=()=>step(redo,undo);
 $("csIn").onclick=()=>zoomAt(1.3,W/2,H/2);$("csOutz").onclick=()=>zoomAt(1/1.3,W/2,H/2);$("csFit").onclick=refit;
 function setPix(v){pix=v;TILT=v?.75:.707;if(v&&!$("csPf")){const l=document.createElement("link");l.id="csPf";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap";l.onload=()=>document.fonts.load(`20px "DotGothic16"`,"太陽城北東南西同盟相手鯖0123456789"+A.map(a=>a.n).join("")+[...N.values()].join("")).then(draw,()=>{});document.head.append(l)}}
 [["csNor",false],["csPix",true]].forEach(([id,v])=>$(id).onclick=()=>{if(pix===v)return;setPix(v);store();panel();refit()});
-$("csList").onclick=async()=>{const row=n=>{const q=xy(n);return _t("{0}番",n)+" "+N.get(n)+(q?" X:"+q[0]+" Y:"+q[1]:"")},L=[...N.keys()].sort((a,b)=>a-b);if(!L.length){msg(_t("名前の入った枠がまだないﾖ"));return}
+$("csList").onclick=async()=>{const row=n=>{const q=xy(n);return _t("{0}番",n)+" "+N.get(n)+" X:"+q[0]+" Y:"+q[1]},L=[...N.keys()].sort((a,b)=>a-b);if(!L.length){msg(_t("名前の入った枠がまだないﾖ"));return}
  const t=[...A.map((a,i)=>["【"+a.n+"】",L.filter(n=>C.get(n)===i)]),["【"+_t("同盟なし")+"】",L.filter(n=>!C.has(n))]].filter(g=>g[1].length).map(g=>g[0]+"\n"+g[1].map(row).join("\n")).join("\n\n");
  try{await navigator.clipboard.writeText(t);msg(_t("{0}人ぶんのリストをコピーしたﾖ",L.length))}catch(e){window.prompt(_t("コピーしてね"),t)}};
 
