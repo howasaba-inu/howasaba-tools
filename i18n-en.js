@@ -198,6 +198,8 @@ ui:{
 "同盟名":"Alliance name",
 "メンバー名":"Member name",
 "枠の番号":"Slot numbers",
+"王城までの近さ":"Distance to the castle","近い枠をマップに出す":"Show the closest slots on the map","近さ":"Rank","距離":"Distance","{0}位":"#{0}","{0}マス":"{0} tiles","行軍":"March","{0}〜{1}秒":"{0}-{1}s","王城までの近さ {0}位（直線で{1}マス）":"#{0} closest to the castle ({1} tiles in a straight line)","行軍 {0}〜{1}秒（ペットなし）":"March {0}-{1}s (no pet)",
+"距離は、王城のまん中から枠のまん中までの直線ﾀﾞﾖｫ。行軍は、ペットなしで測った8枠ぶんの目安で、行軍速度によって変わるﾖ。":"Distance is a straight line from the center of the castle to the center of the slot. March times are a guide measured on 8 slots without a pet, and change with your march speed.",
 "座標でさがす":"Find by coordinates","座標を入れると、その枠が光るﾖ。枠を選ぶと、その枠の座標も出るﾈ。":"Enter coordinates to highlight that slot. Select a slot to see its coordinates.","その座標の枠はないﾖ。":"No slot at those coordinates.",
 "※1つの枠が都市1つぶん（2×2マス）ﾀﾞﾖｫ。レッドゾーンは28×28マス、番号は城に近い周から時計回り。座標は、太陽城（X:597 Y:597）と4つの砲台をゲーム内の画面で確認して、そこから数えたものﾅﾘ。レッドゾーンの広さは目安なので、ゲームの画面でも確かめてﾈ。同盟名やメンバー名は、この端末と共有リンクの中にだけ入るﾖ。個人が作った非公式のツールで、公式の提供・承認・監修を受けたものではないﾖ。":"* One slot is one city (2×2 tiles). The red zone is 28×28 tiles, and numbers run clockwise from the ring closest to the castle. Coordinates are counted from the Sunfire Castle (X:597 Y:597) and the four turrets, checked in the game. The size of the red zone is a guide, so please check it in the game too. Alliance and member names stay on this device and inside the share link only. This is an unofficial fan-made tool, not provided, approved or supervised by the game's publisher.",
 "王城まわりのマップ。同盟をえらんでなぞると、その範囲をぬれる":"Map around the castle. Pick an alliance and drag to color an area",
