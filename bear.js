@@ -65,7 +65,7 @@ function changed(){store();members();panel();draw()}
 const b64=u=>{let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const un64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const pipe=async(u,st)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(st)).arrayBuffer());
-async function encode(){const u=new TextEncoder().encode(snap());
+async function encode(s){const u=new TextEncoder().encode(s);
  try{return "z"+b64(await pipe(u,new CompressionStream("deflate-raw")))}catch(e){return "j"+b64(u)}}
 /* 古いiPhone・iPad（iOS 16.3以前）には DecompressionStream がないので、自前でほどく。outの上限は、壊れたリンクで固まらないため */
 function inflate(d){let p=0,b=0,n=0;const out=[],bits=k=>{while(n<k){if(p>=d.length)throw 0;b|=d[p++]<<n;n+=8}const v=b&(1<<k)-1;b>>>=k;n-=k;return v};
@@ -404,7 +404,7 @@ const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);msg(ok)}catc
 $("brList").onclick=()=>{if(!G)return;const L=O.filter(o=>isC(o)&&o.n).sort((a,b)=>dist(a)-dist(b)).map(o=>`${o.n} X:${o.x+G[0]} Y:${o.y+G[1]}`);
  if(!L.length){msg(_t("名前の入った都市がまだないﾖ"));return}copy(L.join("\n"),_t("{0}人ぶんの座標をコピーしたﾖ",L.length))};
 /* iPhone・iPadは、押してから少しでも待つとコピーを断られるので、リンクは配置が変わるたびに先に作っておく */
-let url="",urlN=0;async function prep(){const n=++urlN;url="";const s=await encode();if(n===urlN)url=location.origin+location.pathname+(EN?"?lang=en":"")+"#bear="+s}
+let url="",urlN=0;async function prep(){const n=++urlN;url="";const s=await encode(snap());if(n===urlN)url=location.origin+location.pathname+(EN?"?lang=en":"")+"#bear="+s}
 $("brShare").onclick=async()=>{if(!url)await prep();const u=url;$("brOutBox").hidden=$("brUrlW").hidden=false;$("brImgW").hidden=true;$("brUrl").value=u;
  try{await navigator.clipboard.writeText(u);msg(_t("リンクをコピーしたﾖ。開くと同じ配置が見られるﾈ"))}catch(e){$("brUrl").focus();$("brUrl").select();msg(_t("下のリンクを長押しして、全部コピーしてﾈ"))}};
 $("brUrl").onclick=e=>e.target.select();
@@ -435,6 +435,8 @@ async function link(){const m=location.hash.match(/^#bear=([zj][\w-]+)$/);if(!m)
   if(old&&JSON.stringify(old)!==snap()){const n=_t("リンクを開く前の配置");saves=saves.filter(s=>s.n!==n);saves.unshift({n,d:old});listSaves()}
   undo=[];redo=[];changed();fit();msg(_t("共有された配置を開いたﾖ"))}catch(e){msg(_t("このリンクは読めなかったﾖ"))}
  return true}
+/* 王城まわりの配置（castle.js）でも使う部品 */
+window.HWBear={enc:encode,dec:decode,PF,GL,globeArt};
 window.renderBear=function(){
  if(!ready){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(d){showR=d.showR!==false;if(d.pix)setPix(true)}
