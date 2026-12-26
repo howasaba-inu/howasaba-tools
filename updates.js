@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-26","new","記事一覧に「領主宝石ガイド」、画像アルバムに早見表10枚を追加","Added the Chief Charms guide to the article list, and 10 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/nfc40c37ca12c"],
 ["2026-12-26","fix","専門家の早見表「旅路と好感度のしくみ」を修正。旅の補給の受け取りは、毎日17時と翌5時ﾀﾞﾖｫ","Fixed the Experts cheat sheet: free Trek Supplies are at 08:00 and 20:00 UTC (17:00 and 05:00 JST)","https://note.com/howasaba_inu/n/n37e7a35a46ef"],
 ["2026-12-25","new","記事一覧に「王国移民 完全ガイド」、画像アルバムに早見表10枚を追加","Added the State Transfer guide to the article list, and 10 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/naa70dbbc4a6f"],
 ["2026-12-25","new","記事一覧に「ギフトコード最新一覧」、画像アルバムに早見表6枚を追加","Added the latest gift codes article to the list, and 6 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/n2fe858f3f5ba"],
