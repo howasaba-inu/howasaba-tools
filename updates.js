@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-30","fix","「英雄一覧」のアロンゾの第1遠征スキル「波瀾万丈」を修正。正しくは「40%で味方全部隊の殺傷力50%上昇」ﾅﾘ","Fixed Alonso's first expedition skill (Onslaught): 40% chance of +50% Lethality for all troops","#heroes"],
 ["2026-12-30","new","記事一覧に「峡谷合戦 完全ガイド」、画像アルバムに早見表11枚を追加","Added the Canyon Clash guide to the article list, and 11 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/neca66c2dd68f"],
 ["2026-12-30","up","「最強英雄編成」の記事をリライト。左英雄の◎○△×をスキルの中身でそろえて、画像アルバムの早見表も14枚に","Rewrote the best hero lineups guide: ratings now follow each hero's first expedition skill, with 14 cheat sheets in the album (in Japanese)","https://note.com/howasaba_inu/n/nc53f3acefa59"],
 ["2026-12-26","new","記事一覧に「領主宝石ガイド」、画像アルバムに早見表10枚を追加","Added the Chief Charms guide to the article list, and 10 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/nfc40c37ca12c"],
