@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-30","up","「英雄情報一覧」の記事をリライト。68人の入手先と星上げの欠片の数をたして、画像アルバムに早見表12枚を追加","Rewrote the hero list guide: where to get all 68 heroes, shards per star, and 12 cheat sheets in the album (in Japanese)","https://note.com/howasaba_inu/n/ncb5fe98ae72f"],
 ["2026-12-30","new","記事一覧に「火晶と大溶鉱炉ガイド」、画像アルバムに早見表15枚を追加","Added the Fire Crystals and Furnace guide to the article list, and 15 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/n5b7a35d3fbab"],
 ["2026-12-30","fix","「英雄一覧」のアロンゾの第1遠征スキル「波瀾万丈」を修正。正しくは「40%で味方全部隊の殺傷力50%上昇」ﾅﾘ","Fixed Alonso's first expedition skill (Onslaught): 40% chance of +50% Lethality for all troops","#heroes"],
 ["2026-12-30","new","記事一覧に「峡谷合戦 完全ガイド」、画像アルバムに早見表11枚を追加","Added the Canyon Clash guide to the article list, and 11 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/neca66c2dd68f"],
