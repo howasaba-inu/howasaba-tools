@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-30","up","「攻略まとめ＆ロードマップ」の記事を全29記事版に更新。画像アルバムの早見表2枚も差し替え","Updated the strategy roadmap to cover all 29 articles and replaced 2 album images (in Japanese)","https://note.com/howasaba_inu/n/ne975644bc177"],
 ["2026-12-30","up","「最強英雄編成」の早見表を修正。ヘクトー・ジャスミン・ウルカヌス・ウルタールの「優先」を見直し、集結主の編成表は「世代別の集結編成」の記事に分けたﾖ","Updated the best hero lineups cheat sheets: revised priority for Hector, Molly, Vulcanus and Ursar, and moved rally leader lineups to the by-generation guide (in Japanese)","https://note.com/howasaba_inu/n/nc53f3acefa59"],
 ["2026-12-30","new","記事一覧に「世代別の集結編成まとめ」、画像アルバムに早見表10枚を追加","Added the rally lineups by generation guide to the article list, and 10 cheat sheets to the album (in Japanese)","https://note.com/howasaba_inu/n/na7389e7b53f3"],
 ["2026-12-30","up","「英雄情報一覧」の記事をリライト。68人の入手先と星上げの欠片の数をたして、画像アルバムに早見表12枚を追加","Rewrote the hero list guide: where to get all 68 heroes, shards per star, and 12 cheat sheets in the album (in Japanese)","https://note.com/howasaba_inu/n/ncb5fe98ae72f"],
