@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-31","up","「最強英雄編成」の早見表を見やすく変更。○△×をやめて「いつも」「確率で」「盾兵だけ」のように言葉で表示。「左の英雄の選び方」の画像も追加したﾖ","Made the best hero lineups cheat sheets easier to read: symbols are now replaced with words, plus a new chart on how to choose your lead hero (in Japanese)","https://note.com/howasaba_inu/n/nc53f3acefa59"],
 ["2026-12-30","fix","「世代別の集結編成」の早見表を作り直し（第1〜10世代は国内の編成が中心、第11世代からは参考）","Redid the rally lineup cheat sheets: Gen 1-10 now follow lineups used in Japan, Gen 11+ are marked as unverified","https://note.com/howasaba_inu/n/na7389e7b53f3"],
 ["2026-12-30","up","「最強英雄編成」の早見表を更新。ノラ・レネ・ガト・無名・ヘンドリックなど、敵の防御力を下げる英雄や決まった兵種に強い英雄の評価を上げたﾖ","Updated the best hero lineups cheat sheets: higher ratings for joiners such as Norah, Renee, Gatot, Wu Ming and Hendrik (in Japanese)","https://note.com/howasaba_inu/n/nc53f3acefa59"],
 ["2026-12-30","up","「熊狩り」と「専門家」の早見表を修正。熊狩りの兵士比率は世代で分けて、専門家の解放時期を出典の日数に合わせたﾖ","Fixed the Bear Hunt and Experts cheat sheets: troop ratios now depend on hero generation, and expert unlock days match the cited sources (in Japanese)","https://note.com/howasaba_inu/n/n93639aae80ac"],
