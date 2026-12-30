@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2026-12-30","fix","「世代別の集結編成」の早見表を作り直し（第1〜10世代は国内の編成が中心、第11世代からは参考）","Redid the rally lineup cheat sheets: Gen 1-10 now follow lineups used in Japan, Gen 11+ are marked as unverified","https://note.com/howasaba_inu/n/na7389e7b53f3"],
 ["2026-12-30","up","「熊狩り」と「専門家」の早見表を修正。熊狩りの兵士比率は世代で分けて、専門家の解放時期を出典の日数に合わせたﾖ","Fixed the Bear Hunt and Experts cheat sheets: troop ratios now depend on hero generation, and expert unlock days match the cited sources (in Japanese)","https://note.com/howasaba_inu/n/n93639aae80ac"],
 ["2026-12-30","up","「攻略まとめ＆ロードマップ」の記事を全29記事版に更新。画像アルバムの早見表2枚も差し替え","Updated the strategy roadmap to cover all 29 articles and replaced 2 album images (in Japanese)","https://note.com/howasaba_inu/n/ne975644bc177"],
 ["2026-12-30","up","「最強英雄編成」の早見表を修正。ヘクトー・ジャスミン・ウルカヌス・ウルタールの「優先」を見直し、集結主の編成表は「世代別の集結編成」の記事に分けたﾖ","Updated the best hero lineups cheat sheets: revised priority for Hector, Molly, Vulcanus and Ursar, and moved rally leader lineups to the by-generation guide (in Japanese)","https://note.com/howasaba_inu/n/nc53f3acefa59"],
