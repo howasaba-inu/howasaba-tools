@@ -1,6 +1,7 @@
 /* トップの「アップデート情報」。新しいものを上に1行たすと、日本語版・英語版の両方に出る。
    [日付, 種類(new=追加 / fix=修正 / up=改善), 日本語, 英語, リンク(なければ "")] */
 window.HOWA_UP=[
+["2027-01-02","new","「氷火戦歌リーグ 完全ガイド」の記事と早見表11枚を追加したﾖ。リーグショップのお得ランキングつき","Added the Icefire Warhymn League guide and 11 cheat sheets, including a League Shop value ranking (in Japanese)","https://note.com/howasaba_inu/n/nd257c3ea9fcf"],
 ["2027-01-01","up","「攻略まとめ＆ロードマップ」を全30記事版に更新して、早見表2枚を差し替えたﾖ","Updated the strategy roadmap to cover all 30 articles, with 2 new cheat sheets (in Japanese)","https://note.com/howasaba_inu/n/ne975644bc177"],
 ["2027-01-01","new","「マージの旅 完全ガイド」の記事と早見表14枚を追加したﾖ","Added the Mergeventure guide and 14 cheat sheets (in Japanese)","https://note.com/howasaba_inu/n/ne945de8c9344"],
 ["2027-01-01","new","「マージの旅の計算」を追加。旅エナジーでどの霧までとどくか、旅コインの使い道、旅の記録の星がわかるﾖ","New tool: Mergeventure planner. See which fog patch you can reach, what to buy with Merge Coins, and how many Stars you still need","#merge"],
