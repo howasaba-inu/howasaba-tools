@@ -612,6 +612,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
   <section class="box"><h3>🛒 旅の商隊の買い物</h3><p class="note">値段と上限は鯖の日数で変わるﾅﾘ。左のチェックは「ほしい物」ﾖ。余ったコインは次の開催に持ちこせるﾈ。</p>
     <div class="mg-2"><label>鯖の日数<select class="fld" id="mgAge"></select></label><label>持っている旅コイン<input class="fld" id="mgCoin" type="text" inputmode="numeric" placeholder="0"></label></div>
     <label class="mg-ck"><input type="checkbox" id="mgInc">上のピースを合成した分も足す</label>
+    <p class="note" style="margin-top:12px">タイプを押すと、買う数が入るﾖ。迷ったら「おまかせ」ﾈ。</p><div class="bar" id="mgType" style="margin-top:8px"></div>
     <div class="bar"><button type="button" class="pill" id="mgAuto">ほしい物をお得な順に入れる</button><button type="button" class="pill ghost" id="mgZero">数を0にする</button></div><p class="note" id="mgMsg" role="status"></p>
     <div id="mgShop"></div>
     <p class="mg-n" aria-live="polite"><span id="mgUse">0</span> <small>/ <span id="mgHave">0</span> コイン</small></p><p class="mg-b" id="mgRest"></p><p class="note" id="mgAll"></p>

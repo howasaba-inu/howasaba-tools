@@ -22,7 +22,9 @@ const SHOPS=[
  ["sp","1時間加速","1分加速",60,[[145,20],[125,20],[100,25],[85,25],[72,25]]],
  ["rs","資源の宝箱","",1,[[50,9999],[50,9999],[50,9999],[50,9999],[50,9999]]],
  ["bd","旅の馬車の建物（暁の島）","",1,[[10000,1],[10000,1],[10000,1],[10000,1],[10000,1]]]];
-const WANT={hb:1,ds:1,sg:1,sl:1,pc:1,wm:1}; // はじめから「ほしい」に入れておく物
+const WANT={hb:1,ds:1,sg:1,pc:1,wm:1}; // はじめから「ほしい」に入れておく物
+/* タイプをえらぶと「ほしい」がこの組に変わる */
+const TYPE=[["おまかせ",Object.keys(WANT)],["宝石を上げたい",["ds","hb"]],["専門家を育てたい",["sg","sl","bk"]],["ペットを育てたい",["pc","wm","pf"]]];
 const MILE=[[80,"旅の馬車の建物（暁の島）"],[400,"アイコンフレーム"],[800,"ネームプレート"],[1600,"行軍スキン"],[2400,"都市スキン"]];
 const ATLAS=[["木材と家具",[1,1,1,1,1,1,1,2,5,10,20,40]],["きのこ料理",[1,1,1,2,5,10,20,40,99]],["きのこの採集",[1,1,1,1,1]],["森のお宝",[2,4,8,16,32]],["コイン",[1,1,1,1,1,1]],["旅エナジー",[1,1,1,1,1]],["宝石の宝箱",[1,1,1,1,10]],["旅の馬車",[4,8,16,32]]];
 const sum=a=>a.reduce((x,y)=>x+y,0),FULL=sum(ATLAS.map(a=>sum(a[1])));
@@ -70,7 +72,10 @@ function list(){const B=$("mgShop"),A=age();B.textContent="";SHOPS.forEach(s=>{c
  n.append(el("small",_t("{0}コイン・{1}個まで",f(p[0]),f(p[1]))));if(v)n.append(el("small",_t("1,000コインで約{0}円ぶん",EN?v.toFixed(2):f(v))+(s[0]==="hb"?_t("（図面と同じとして）"):"")));
  q.type="text";q.inputMode="numeric";q.placeholder="0";q.id="mgQ"+s[0];n.htmlFor=q.id;q.value=st.q[s[0]]||"";q.oninput=()=>{st.q[s[0]]=q.value;save();shop()};q.onchange=()=>{const k=qty(s);q.value=st.q[s[0]]=k||"";save();shop()};
  r.append(w,i,n,q);B.append(r)});shop()}
-$("mgAuto").onclick=()=>{let m=money();const A=age();st.q={};SHOPS.filter(s=>st.w[s[0]]&&s[4][A]).map((s,i)=>({s,i,v:worth(s)})).sort((a,b)=>b.v-a.v||a.i-b.i).forEach(({s})=>{const p=s[4][A],k=Math.min(p[1],Math.floor(m/p[0]));if(k>0){st.q[s[0]]=k;m-=k*p[0]}});save();list();
+TYPE.forEach(([t,k])=>{const b=el("button",_t(t),"pill ghost");b.type="button";b.onclick=()=>{st.w=Object.fromEntries(k.map(x=>[x,1]));save();$("mgAuto").click()};$("mgType").append(b)});
+$("mgAuto").onclick=()=>{let m=money();const A=age();st.q={};const W=SHOPS.filter(s=>st.w[s[0]]&&s[4][A]).map((s,i)=>({s,i,v:worth(s)})),top=Math.max(...W.map(x=>x.v),1e-9);W.forEach(x=>{x.r=Math.round(x.v/top*40)}); // 差が2%くらいなら同じとみなして、表の順
+ W.sort((a,b)=>b.r-a.r||a.i-b.i).forEach(({s})=>{const p=s[4][A],half=s[0]==="hb"&&st.w.ds?2:1,k=Math.min(p[1],Math.floor(m/p[0]/half));if(k>0){st.q[s[0]]=k;m-=k*p[0]}}); // ハンドブックと図面は両方いるので半分ずつ
+ save();list();
  $("mgMsg").textContent=money()?_t("「ほしい」に入れた物を、お得な順に入れたﾖ"):_t("先に、持っている旅コインを入れてﾈ");setTimeout(()=>{$("mgMsg").textContent=""},6000)};
 $("mgZero").onclick=()=>{st.q={};save();list()};
 /* ---- 旅の記録の星 ---- */
