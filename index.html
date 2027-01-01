@@ -609,15 +609,15 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
   <section class="box"><h3>🪙 コインは合成してから使う</h3><p class="note">ボードにあるピースの数を入れると、すぐ使ったときと、合成してから使ったときの差が出るﾖ。</p>
     <div class="mg-2" id="mgPcs"></div>
     <p class="mg-n" aria-live="polite"><span id="mgCm">0</span> <small>合成してから使う</small></p><p class="note">すぐ使うと <span id="mgCn">0</span></p><p class="mg-b" id="mgCd"></p></section>
-  <section class="box"><h3>🛒 旅の商隊の買い物</h3><p class="note">値段と上限は鯖の日数で変わるﾅﾘ。左のチェックは「ほしい物」ﾖ。</p>
+  <section class="box"><h3>🛒 旅の商隊の買い物</h3><p class="note">値段と上限は鯖の日数で変わるﾅﾘ。左のチェックは「ほしい物」ﾖ。余ったコインは次の開催に持ちこせるﾈ。</p>
     <div class="mg-2"><label>鯖の日数<select class="fld" id="mgAge"></select></label><label>持っている旅コイン<input class="fld" id="mgCoin" type="text" inputmode="numeric" placeholder="0"></label></div>
     <label class="mg-ck"><input type="checkbox" id="mgInc">上のピースを合成した分も足す</label>
     <div class="bar"><button type="button" class="pill" id="mgAuto">ほしい物をお得な順に入れる</button><button type="button" class="pill ghost" id="mgZero">数を0にする</button></div><p class="note" id="mgMsg" role="status"></p>
     <div id="mgShop"></div>
     <p class="mg-n" aria-live="polite"><span id="mgUse">0</span> <small>/ <span id="mgHave">0</span> コイン</small></p><p class="mg-b" id="mgRest"></p><p class="note" id="mgAll"></p>
     <p class="note">「約◯円ぶん」は、パック計算の単価で見た目安ﾀﾞﾖｫ。単価は<a href="#pack">パック計算</a>で変えられるﾈ。単価がない物は表示なし。</p></section>
-  <section class="box" style="margin-bottom:20px"><h3>⭐ 旅の記録</h3><p class="note">図鑑にはじめて入ったピースで星がもらえるﾖ。図鑑をぜんぶうめると415。星は次の開催にも残るﾅﾘ。</p>
-    <div class="mg-2"><label>今の星<input class="fld" id="mgStar" type="text" inputmode="numeric" placeholder="0"></label></div><p class="mg-b" id="mgSn" aria-live="polite"></p>
+  <section class="box" style="margin-bottom:20px"><h3>⭐ 旅の記録</h3><p class="note">図鑑にはじめて入ったピースで星がもらえるﾖ。図鑑をぜんぶうめると415。<b>星は累計で、次の開催に引き継がれる</b>から、今回とどかなくても続きから取れるﾅﾘ。</p>
+    <div class="mg-2"><label>今の星<input class="fld" id="mgStar" type="text" inputmode="numeric" placeholder="0"></label><label>1回の開催でもらう星<input class="fld" id="mgPer" type="text" inputmode="numeric" placeholder="100"></label></div><p class="note" style="margin-top:8px">無課金なら、1回で80〜130くらいが目安ﾖ（海外サイト）。</p><p class="mg-b" id="mgSn" aria-live="polite"></p>
     <p class="note" style="margin-top:14px">図鑑で、もう見つけたところまでを選んでﾈ（弱いピースから数えて何番目か）。</p><div class="mg-2" id="mgAt"></div>
     <p class="mg-n" aria-live="polite"><span id="mgSr">415</span> <small>図鑑の残りの星（ぜんぶ取ると <span id="mgSa">415</span>）</small></p>
     <table class="mg-t"><thead><tr><th>星</th><th>報酬</th><th>とどく？</th></tr></thead><tbody id="mgMile"></tbody></table></section>

@@ -74,13 +74,13 @@ $("mgAuto").onclick=()=>{let m=money();const A=age();st.q={};SHOPS.filter(s=>st.
  $("mgMsg").textContent=money()?_t("「ほしい」に入れた物を、お得な順に入れたﾖ"):_t("先に、持っている旅コインを入れてﾈ");setTimeout(()=>{$("mgMsg").textContent=""},6000)};
 $("mgZero").onclick=()=>{st.q={};save();list()};
 /* ---- 旅の記録の星 ---- */
-function star(){const s=num(st.v.star),got=sum(ATLAS.map((a,i)=>sum(a[1].slice(0,num(st.a[i]))))),rest=FULL-got,n=MILE.find(m=>m[0]>s);
+function star(){const s=num(st.v.star),got=sum(ATLAS.map((a,i)=>sum(a[1].slice(0,num(st.a[i]))))),rest=FULL-got,n=MILE.find(m=>m[0]>s),per=num(st.v.per)||100; // 1回の開催でもらえる星。無課金は80〜130が目安（wosguru.com）
  $("mgSr").textContent=f(rest);$("mgSa").textContent=f(s+rest);
  $("mgSn").textContent=n?_t("次は {0}（{1}）まで、あと{2}",f(n[0]),_t(n[1]),f(n[0]-s)):_t("2,400をこえたﾈ！次のラッキー報酬まで、あと{0}",400-(s-2400)%400);
- const B=$("mgMile");B.textContent="";MILE.forEach(m=>{const d=m[0]-s;B.append(row([f(m[0]),_t(m[1]),d<=0?"✓":d<=rest?_t("今の図鑑でとどく"):_t("図鑑あと{0}回ぶん",1+Math.ceil((d-rest)/FULL))],d<=0?"past":d<=rest?"ok":""))})}
+ const B=$("mgMile");B.textContent="";MILE.forEach(m=>{const d=m[0]-s;B.append(row([f(m[0]),_t(m[1]),d<=0?"✓":d<=rest?_t("今の図鑑でとどく"):_t("次から約{0}回",Math.ceil((d-rest)/per))],d<=0?"past":d<=rest?"ok":""))})}
 function build(){const P=$("mgPcs");P.textContent="";COIN.forEach((c,i)=>{const l=el("label",i?_t("コインLv.{0}",i+1):_t("金のインゴット")),q=el("input",null,"fld");l.append(el("small",i?_t("1個 {0}",f(c)):_t("2個でコインLv.2")));q.type="text";q.inputMode="numeric";q.placeholder="0";q.value=st.c[i]||"";q.oninput=()=>{st.c[i]=q.value;save();coin()};l.append(q);P.append(l)});
  const S=$("mgAt");S.textContent="";ATLAS.forEach((a,i)=>{const l=el("label",_t(a[0])),s=el("select",null,"fld");l.append(el("small",_t("ぜんぶで{0}",sum(a[1]))));for(let k=0;k<=a[1].length;k++){const o=el("option",k?_t("{0}番目まで",k):_t("まだ"));o.value=k;s.append(o)}s.value=Math.min(num(st.a[i]),a[1].length);s.onchange=()=>{st.a[i]=s.value;save();star()};l.append(s);S.append(l)})}
-const IN=[["mgEn","en",fog],["mgBt","bt",fog],["mgNx","fog",fog],["mgCoin","coin",()=>shop()],["mgAge","age",()=>list()],["mgStar","star",star]],CK=[["mgF1","f1",fog],["mgF2","f2",fog],["mgInc","inc",()=>shop()]];
+const IN=[["mgEn","en",fog],["mgBt","bt",fog],["mgNx","fog",fog],["mgCoin","coin",()=>shop()],["mgAge","age",()=>list()],["mgStar","star",star],["mgPer","per",star]],CK=[["mgF1","f1",fog],["mgF2","f2",fog],["mgInc","inc",()=>shop()]];
 AGE.forEach((a,i)=>{const o=el("option",_t(a));o.value=i;$("mgAge").append(o)});for(let i=0;i<=8;i++){const o=el("option",i<8?_t("霧{0}",i+1):_t("ぜんぶ晴れた"));o.value=i;$("mgNx").append(o)}
 IN.forEach(([i,k,fn])=>$(i).addEventListener("input",e=>{st.v[k]=e.target.value;save();fn()}));CK.forEach(([i,k,fn])=>$(i).addEventListener("change",e=>{st.v[k]=e.target.checked?1:0;save();fn()}));
 function fill(){IN.forEach(([i,k])=>{$(i).value=k==="age"?age():k==="fog"?Math.min(8,num(st.v.fog)):st.v[k]||""});CK.forEach(([i,k])=>{$(i).checked=!!st.v[k]})}
