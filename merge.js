@@ -65,7 +65,12 @@ function shop(){const A=age(),spent=sum(SHOPS.map(s=>s[4][A]?qty(s)*s[4][A][0]:0
  $("mgUse").textContent=f(spent);$("mgHave").textContent=f(m);
  $("mgRest").textContent=m>=spent?_t("残り {0}コイン",f(m-spent)):_t("{0}コイン足りないﾖ",f(spent-m));$("mgRest").className=m>=spent?"mg-b":"mg-b ng";
  $("mgAll").textContent=_t("資源の宝箱と建物のほかを全部買うと {0}コイン",f(sum(SHOPS.map(s=>s[4][A]&&s[0]!=="rs"&&s[0]!=="bd"?s[4][A][0]*s[4][A][1]:0))))}
-function list(){const B=$("mgShop"),A=age();B.textContent="";SHOPS.forEach(s=>{const p=s[4][A];if(!p)return;
+const yen=v=>_t("約{0}円",EN?v.toFixed(2):f(v));
+/* お得度ランキング。表示の値段が同じなら同じ順位にする */
+function rank(){const A=age(),B=$("mgRank"),L=SHOPS.filter(s=>s[4][A]),W=L.map(s=>({s,v:worth(s)})).filter(x=>x.v).sort((a,b)=>b.v-a.v);B.textContent="";let n=0,last="";
+ W.forEach((x,i)=>{const y=yen(x.v);if(y!==last)n=i+1;last=y;const d=el("span",_t(x.s[1]));d.append(el("small",_t("{0}コイン・{1}個まで",f(x.s[4][A][0]),f(x.s[4][A][1]))+(x.s[0]==="hb"?_t("（図面と同じとして）"):""),"mg-rs"));B.append(row([(["🥇","🥈","🥉"][n-1]||"")+_t("{0}位",n),d,y],n===1?"ok":""))});
+ const no=L.filter(s=>!worth(s)).map(s=>_t(s[1]));$("mgNoRank").textContent=no.length?_t("単価がなくて順位をつけられない物：{0}",no.join(EN?", ":"、")):""}
+function list(){rank();const B=$("mgShop"),A=age();B.textContent="";SHOPS.forEach(s=>{const p=s[4][A];if(!p)return;
  const r=el("div",null,"mg-s"),w=el("input"),i=el("span",null,"mg-i"),n=el("label",_t(s[1])),q=el("input",null,"fld"),v=worth(s);
  w.type="checkbox";w.checked=!!st.w[s[0]];w.setAttribute("aria-label",_t("{0}がほしい",_t(s[1])));w.onchange=()=>{st.w[s[0]]=w.checked?1:0;save()};
  if(s[2]&&window.howaIcon)i.innerHTML=window.howaIcon(_t(s[2]),32);else i.textContent=s[0]==="bd"?"🛒":"📦";

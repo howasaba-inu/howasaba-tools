@@ -594,7 +594,7 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
 .mg-ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}.mg-ck input,.mg-s>input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#1b1b1d}
 .mg-n{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;margin:14px 0 0}.mg-n small{font-size:14px;font-weight:400;color:var(--sub)}.mg-b{font-weight:700;margin:4px 0 0}.mg-b.ng{color:light-dark(#c62f3b,#ff8f98)}
 .mg-t{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px;font-variant-numeric:tabular-nums}.mg-t th{text-align:left;font-size:12px;font-weight:400;color:var(--sub);padding:4px 8px 4px 0}.mg-t td{padding:8px 8px 8px 0;border-top:1px solid var(--line)}.mg-t td:first-child,.mg-t td:last-child{white-space:nowrap}.mg-t .past{color:var(--sub)}.mg-t .ok td:last-child{font-weight:700}
-.mg-s{display:grid;grid-template-columns:20px 32px minmax(0,1fr) 84px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.mg-s label{font-size:15px}.mg-s small{display:block;color:var(--sub);font-size:12px}.mg-s .fld{text-align:right}.mg-i{font-size:24px;line-height:1;display:flex;justify-content:center}
+.mg-s{display:grid;grid-template-columns:20px 32px minmax(0,1fr) 84px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.mg-s label{font-size:15px}.mg-s small{display:block;color:var(--sub);font-size:12px}.mg-s .fld{text-align:right}.mg-rs{display:block;color:var(--sub);font-size:12px}.mg-i{font-size:24px;line-height:1;display:flex;justify-content:center}
 </style>
 <section class="view" id="v-merge"><div class="wrap">
   <h2>マージの旅の計算</h2>
@@ -612,7 +612,9 @@ html[data-theme] body{background-color:var(--bg);color:var(--ink)}</style>
   <section class="box"><h3>🛒 旅の商隊の買い物</h3><p class="note">値段と上限は鯖の日数で変わるﾅﾘ。左のチェックは「ほしい物」ﾖ。余ったコインは次の開催に持ちこせるﾈ。</p>
     <div class="mg-2"><label>鯖の日数<select class="fld" id="mgAge"></select></label><label>持っている旅コイン<input class="fld" id="mgCoin" type="text" inputmode="numeric" placeholder="0"></label></div>
     <label class="mg-ck"><input type="checkbox" id="mgInc">上のピースを合成した分も足す</label>
-    <p class="note" style="margin-top:12px">タイプを押すと、買う数が入るﾖ。迷ったら「おまかせ」ﾈ。</p><div class="bar" id="mgType" style="margin-top:8px"></div>
+    <h4 style="margin:18px 0 0;font-size:16px">🏆 お得度ランキング</h4><p class="note" style="margin-top:4px">1,000コインで何円ぶんになるかの順番ﾀﾞﾖ。鯖の日数を変えると順位も変わるﾅﾘ。</p>
+    <table class="mg-t" style="margin-top:6px"><thead><tr><th>順位</th><th>交換する物</th><th>1,000コインの価値</th></tr></thead><tbody id="mgRank"></tbody></table><p class="note" id="mgNoRank"></p>
+    <h4 style="margin:18px 0 0;font-size:16px">🧮 買う数を決める</h4><p class="note" style="margin-top:4px">タイプを押すと、買う数が入るﾖ。迷ったら「おまかせ」ﾈ。</p><div class="bar" id="mgType" style="margin-top:8px"></div>
     <div class="bar"><button type="button" class="pill" id="mgAuto">ほしい物をお得な順に入れる</button><button type="button" class="pill ghost" id="mgZero">数を0にする</button></div><p class="note" id="mgMsg" role="status"></p>
     <div id="mgShop"></div>
     <p class="mg-n" aria-live="polite"><span id="mgUse">0</span> <small>/ <span id="mgHave">0</span> コイン</small></p><p class="mg-b" id="mgRest"></p><p class="note" id="mgAll"></p>
